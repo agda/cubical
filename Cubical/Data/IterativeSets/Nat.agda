@@ -27,6 +27,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Nat.Order
 open import Cubical.Data.Sum using (_⊎_; inl; inr; ⊎-IdL-⊥*-≃) public
 open import Cubical.Data.Sum.Properties using (isProp⊎)
+open import Cubical.Data.Sum as ⊎ using (isEmbeddingPair)
 
 open import Cubical.Homotopy.Base
 
@@ -40,59 +41,30 @@ private
     A A' : Type ℓ
     B B' : A → Type ℓ
 
+private
+  opaque
+    isEmbedding-suc⁰ : (x : V⁰ {ℓ})
+                     → isEmbedding (⊎.rec (elements x) (λ (_ : Unit* {ℓ}) → x))
+    isEmbedding-suc⁰ x = isEmbeddingPair (elements x) (λ _ → x)
+                           (isEmbedding-elements x)
+                           (isEmbedding-isProp→isSet isPropUnit* isSetV⁰ (λ _ → x))
+                           (λ a _ p → ∈⁰-irrefl (a , p))
+
 -- suc x = x ⊎ {x}
 suc⁰ : {ℓ : Level} → V⁰ {ℓ} → V⁰ {ℓ}
-suc⁰ {ℓ} (sup-∞ A f , isitsetAf) = fromEmb E
-    where
-        ϕₓ : (index (sup-∞ A f , isitsetAf) ⊎ Unit* {ℓ}) → V⁰ {ℓ}
-        ϕₓ (inl a) = f a , isitsetAf .snd a
-        ϕₓ (inr _) = (sup-∞ A f , isitsetAf)
-
-        eqFib : (z : V⁰ {ℓ}) → (fiber ϕₓ z ≃
-                  ((z ∈⁰ (sup-∞ A f , isitsetAf)) ⊎ ((sup-∞ A f , isitsetAf) ≡ z)))
-        eqFib (sup-∞ B g , isitsetBg) = isoToEquiv (iso to fro sec ret)
-            where
-                to : fiber ϕₓ (sup-∞ B g , isitsetBg) →
-                      ((sup-∞ B g , isitsetBg) ∈⁰ (sup-∞ A f , isitsetAf))
-                        ⊎ ((sup-∞ A f , isitsetAf) ≡ (sup-∞ B g , isitsetBg))
-                to (inl a , p) = inl (a , p)
-                to (inr _ , p) = inr p
-
-                fro : ((sup-∞ B g , isitsetBg) ∈⁰ (sup-∞ A f , isitsetAf))
-                        ⊎ ((sup-∞ A f , isitsetAf) ≡ (sup-∞ B g , isitsetBg))
-                        → fiber ϕₓ (sup-∞ B g , isitsetBg)
-                fro (inl (a , p)) = inl a , p
-                fro (inr p) = inr _ , p
-
-                sec : section to fro
-                sec (inl _) = refl
-                sec (inr _) = refl
-                ret : retract to fro
-                ret (inl _ , _) = refl
-                ret (inr _ , _) = refl
-        hpf : hasPropFibers ϕₓ
-        hpf (sup-∞ B g , isitsetBg) = isOfHLevelRespectEquiv 1
-                (invEquiv (eqFib (sup-∞ B g , isitsetBg)))
-                (isProp⊎ (isEmbedding→hasPropFibers
-                           (isEmbedding-elements (sup-∞ A f , isitsetAf))
-                           (sup-∞ B g , isitsetBg)) (isSetV⁰ _ _) (curry ∈⁰×≡→⊥))
-            where
-                ∈⁰×≡→⊥ : ((sup-∞ B g , isitsetBg) ∈⁰ (sup-∞ A f , isitsetAf))
-                           × ((sup-∞ A f , isitsetAf) ≡ (sup-∞ B g , isitsetBg)) → ⊥
-                ∈⁰×≡→⊥ ((a , pa) , p) = ∈⁰-irrefl {x = (sup-∞ B g , isitsetBg)}
-                           (transport (cong (λ r → ((sup-∞ B g , isitsetBg) ∈⁰ r)) p) (a , pa))
-
-        E : Embedding (V⁰ {ℓ}) ℓ
-        E .fst = A ⊎ Unit* {ℓ}
-        E .snd .fst = ϕₓ
-        E .snd .snd = hasPropFibers→isEmbedding hpf
+suc⁰ {ℓ} x = fromEmb E
+  where
+    E : Embedding (V⁰ {ℓ}) ℓ
+    E .fst = El⁰ x ⊎ Unit* {ℓ}
+    E .snd .fst = ⊎.rec (elements x) (λ _ → x)
+    E .snd .snd = isEmbedding-suc⁰ x
 
 vonNeumannEncoding : ℕ* {ℓ} → V⁰ {ℓ}
 vonNeumannEncoding (lift zero) = empty⁰
 vonNeumannEncoding (lift (suc x)) = suc⁰ (vonNeumannEncoding (lift x))
 
 El⁰-suc⁰≡El⁰⊎Unit* : {x : V⁰ {ℓ}} → El⁰ {ℓ} (suc⁰ x) ≡ (El⁰ x ⊎ Unit* {ℓ})
-El⁰-suc⁰≡El⁰⊎Unit* {x = (sup-∞ _ _ , _)} = refl
+El⁰-suc⁰≡El⁰⊎Unit* = refl
 
 El⁰-vNE-suc≡El⁰-vNE⊎Unit* : (n : ℕ) → El⁰ {ℓ} (vonNeumannEncoding (lift (suc n)))
                                       ≡ (El⁰ {ℓ} (vonNeumannEncoding (lift n))) ⊎ Unit* {ℓ}
@@ -138,17 +110,23 @@ vonNeumannindex≃Fin {ℓ} = elim+2 case0 case1 caseSuc
         isom .Iso.ret (inl x) = cong inl (retEq indHyp x)
         isom .Iso.ret (inr x) = refl
 
-ℕ⁰ : V⁰ {ℓ}
-ℕ⁰ {ℓ} = fromEmb E
-    where
+private
+  opaque
+    isEmbedding-vonNeumannEncoding : isEmbedding (vonNeumannEncoding {ℓ})
+    isEmbedding-vonNeumannEncoding {ℓ} = injEmbedding isSetV⁰ (λ {w} {x} → isinj w x)
+      where
         isinj : (w x : ℕ* {ℓ}) → vonNeumannEncoding w ≡ vonNeumannEncoding x → w ≡ x
         isinj (lift n) (lift m) p = liftExt (Fin-inj n m (ua (compEquiv
                                       (invEquiv (vonNeumannindex≃Fin n))
                                       (compEquiv (pathToEquiv (cong index p)) (vonNeumannindex≃Fin m)))))
+
+ℕ⁰ : V⁰ {ℓ}
+ℕ⁰ {ℓ} = fromEmb E
+    where
         E : Embedding (V⁰ {ℓ}) ℓ
         E .fst = ℕ* {ℓ}
         E .snd .fst = vonNeumannEncoding {ℓ}
-        E .snd .snd = injEmbedding isSetV⁰ (λ {w} {x} → isinj w x)
+        E .snd .snd = isEmbedding-vonNeumannEncoding
 
 ℕ⁰Isℕ* : El⁰ (ℕ⁰ {ℓ}) ≡ ℕ* {ℓ}
 ℕ⁰Isℕ* = refl

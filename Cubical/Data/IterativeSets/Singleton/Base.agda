@@ -1,5 +1,3 @@
-{-# OPTIONS --lossy-unification #-}
-
 module Cubical.Data.IterativeSets.Singleton.Base where
 
 open import Cubical.Foundations.Prelude
@@ -17,13 +15,18 @@ private
     ℓ : Level
     x : V⁰ {ℓ}
 
+private
+  opaque
+    isEmbedding-const : (x : V⁰ {ℓ}) → isEmbedding (λ (_ : Unit* {ℓ}) → x)
+    isEmbedding-const x = isEmbedding-isProp→isSet isPropUnit* isSetV⁰ _
+
 singleton⁰ : V⁰ {ℓ} → V⁰ {ℓ}
 singleton⁰ {ℓ} x = fromEmb E
   where
     E : Embedding (V⁰ {ℓ}) ℓ
     E .fst = Unit*
     E .snd .fst _ = x
-    E .snd .snd = isEmbedding-isProp→isSet isPropUnit* isSetV⁰ _
+    E .snd .snd = isEmbedding-const x
 
 El⁰singleton⁰IsUnit* : El⁰ (singleton⁰ x) ≡ Unit*
 El⁰singleton⁰IsUnit* = refl
@@ -49,10 +52,11 @@ singleton⁰-is-singleton-sym {x = x} {z = z} = isoToEquiv isom
     isom .Iso.sec _ = refl
 
 singleton⁰≡singleton⁰ : {x y : V⁰ {ℓ}} → ((x ≡ y) ≃ (singleton⁰ x ≡ singleton⁰ y))
-singleton⁰≡singleton⁰ {ℓ} {x} {y} = propBiimpl→Equiv (isSetV⁰ _ _)
-                                                     (isSetV⁰ _ _)
+singleton⁰≡singleton⁰ {ℓ} {x} {y} = propBiimpl→Equiv (isSetV⁰ x y)
+                                                     (isSetV⁰ (singleton⁰ x) (singleton⁰ y))
                                                      (cong singleton⁰)
                                                      inv
   where
     inv : singleton⁰ x ≡ singleton⁰ y → x ≡ y
-    inv p = singleton⁰-is-singleton .fst (≡V⁰-≃-≃V⁰ .fst p .snd y (tt* , refl))
+    inv p = singleton⁰-is-singleton {x = x} {z = y} .fst
+              (≡V⁰-≃-≃V⁰ {x = singleton⁰ x} {y = singleton⁰ y} .fst p .snd y (tt* , refl))
