@@ -172,11 +172,8 @@ isProp∈⁰ {x = x} {z = z} = isEmbedding→hasPropFibers (isEmbedding-elements
 El⁰ : V⁰ {ℓ} → Type ℓ
 El⁰ = index
 
-fromEmb' : (x : V⁰ {ℓ}) → (El⁰ x ↪ V⁰ {ℓ})
-fromEmb' (sup-∞ A f , its) = toEmb (sup-∞ A f , its) .snd
-
 isSetEl⁰ : (x : V⁰ {ℓ}) → isSet (El⁰ x)
-isSetEl⁰ {ℓ} x = Embedding-into-isSet→isSet {A = El⁰ {ℓ} x} {B = V⁰ {ℓ}} (fromEmb' x) (isSetV⁰ {ℓ})
+isSetEl⁰ x = Embedding-into-isSet→isSet (Embedding-elements x) isSetV⁰
 
 isProp-∈⁰-Equiv : (x y : V⁰ {ℓ}) → isProp ((z : V⁰) → (z ∈⁰ x) ≃ (z ∈⁰ y))
 isProp-∈⁰-Equiv x y =

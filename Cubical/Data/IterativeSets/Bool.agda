@@ -16,5 +16,5 @@ private
 bool⁰ : V⁰ {ℓ}
 bool⁰ {ℓ} = unorderedPair⁰ empty⁰ unit⁰ empty⁰≢unit⁰
 
-bool⁰IsBool : El⁰ {ℓ} bool⁰ ≡ Bool* {ℓ}
-bool⁰IsBool = refl
+El⁰bool⁰IsBool* : El⁰ {ℓ} bool⁰ ≡ Bool* {ℓ}
+El⁰bool⁰IsBool* = refl

@@ -76,11 +76,11 @@ private
     E .snd .fst = Graph.graph⁰ {ℓ} {x} {y}
     E .snd .snd = Graph.graph⁰-emb {ℓ} {x} {y}
 
-El⁰Π⁰isΠ : {x : V⁰ {ℓ}} {y : El⁰ x → V⁰ {ℓ}} → El⁰ (Π⁰ x y) ≡ ((a : El⁰ x) → El⁰ (y a))
-El⁰Π⁰isΠ = refl
+El⁰Π⁰IsΠ : {x : V⁰ {ℓ}} {y : El⁰ x → V⁰ {ℓ}} → El⁰ (Π⁰ x y) ≡ ((a : El⁰ x) → El⁰ (y a))
+El⁰Π⁰IsΠ = refl
 
 _→⁰_ : V⁰ {ℓ} → V⁰ {ℓ} → V⁰ {ℓ}
 x →⁰ y = Π⁰ x (λ _ → y)
 
-El⁰→⁰is→ : {x y : V⁰ {ℓ}} → El⁰ (x →⁰ y) ≡ (El⁰ x → El⁰ y)
-El⁰→⁰is→ = refl
+El⁰→⁰Is→ : {x y : V⁰ {ℓ}} → El⁰ (x →⁰ y) ≡ (El⁰ x → El⁰ y)
+El⁰→⁰Is→ = refl

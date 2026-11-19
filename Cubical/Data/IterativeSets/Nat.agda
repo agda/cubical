@@ -88,5 +88,5 @@ private
     E .snd .fst = vonNeumannEncoding {ℓ}
     E .snd .snd = isEmbedding-vonNeumannEncoding
 
-ℕ⁰Isℕ* : El⁰ (ℕ⁰ {ℓ}) ≡ ℕ* {ℓ}
-ℕ⁰Isℕ* = refl
+El⁰ℕ⁰Isℕ* : El⁰ (ℕ⁰ {ℓ}) ≡ ℕ* {ℓ}
+El⁰ℕ⁰Isℕ* = refl
