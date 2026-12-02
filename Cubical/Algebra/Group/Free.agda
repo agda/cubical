@@ -278,7 +278,7 @@ module NormalForm (A : Type ℓ) where
     ∘S HasRedexSplit++ {invLi xs}
     ∘S ⇊1g⇒HasRedex _ www) r
 
- infixr 5 _·_⁻¹≡ε
+ infixl 5 _·_⁻¹≡ε
 
  -- We are defining this relation using record
  -- to help later definitions infer implicit arguments.

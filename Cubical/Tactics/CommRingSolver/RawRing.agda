@@ -19,7 +19,7 @@ record RawRing ℓ : Type (ℓ-suc ℓ) where
     -_      : Carrier → Carrier
 
   infixl 8 _·_
-  infixl 7 -_
+  infixr 7 -_
   infixl 6 _+_
 
 ⟨_⟩ : RawRing ℓ → Type ℓ
