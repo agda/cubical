@@ -324,3 +324,8 @@ module Minimal where
     .snd x y → cong Least→ (isPropΣLeast pP (→Least dP x) (→Least dP y))
 
 open Minimal using (Decidable→Collapsible) public
+
+Trichotomy→Bool : (a y : ℕ) → Trichotomyᵗ a y → Bool
+Trichotomy→Bool a y (lt x) = false
+Trichotomy→Bool a y (eq x) = true
+Trichotomy→Bool a y (gt x) = false

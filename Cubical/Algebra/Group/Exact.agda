@@ -161,3 +161,44 @@ transportExact4 {G = G} {G₂ = G₂} {H = H} {H₂ = H₂} {L = L} {L₂ = L₂
         (J (λ w r → (s : x₄ ≡ u) → B x x₂ w u refl refl r s)
           (J (λ u s → B x x₂ x₃ u refl refl refl s) b)))
 
+-- Universe polymorphic version of SES→isEquiv
+
+SES→isEquiv' : ∀ {ℓ ℓ' ℓ'' ℓ'''} {L : Group ℓ''}
+  → {R : Group ℓ'''}
+  → {G : Group ℓ} {H : Group ℓ'}
+  → UnitGroup ≡ L
+  → UnitGroup ≡ R
+  → (lhom : GroupHom L G) (midhom : GroupHom G H) (rhom : GroupHom H R)
+  → ((x : _) → isInKer midhom x → isInIm lhom x)
+  → ((x : _) → isInKer rhom x → isInIm midhom x)
+  → isEquiv (fst midhom)
+SES→isEquiv' {R = R} {G = G} {H = H} =
+  J (λ L _ → UnitGroup ≡ R →
+      (lhom : GroupHom L G) (midhom : GroupHom G H)
+      (rhom : GroupHom H R) →
+      ((x : fst G) → isInKer midhom x → isInIm lhom x) →
+      ((x : fst H) → isInKer rhom x → isInIm midhom x) →
+      isEquiv (fst midhom))
+      ((J (λ R _ → (lhom : GroupHom UnitGroup G) (midhom : GroupHom G H)
+                   (rhom : GroupHom H R) →
+                   ((x : fst G) → isInKer midhom x → isInIm lhom x) →
+                   ((x : _) → isInKer rhom x → isInIm midhom x) →
+                   isEquiv (fst midhom))
+         main))
+  where
+  main : (lhom : GroupHom UnitGroup G) (midhom : GroupHom G H)
+         (rhom : GroupHom H UnitGroup) →
+         ((x : fst G) → isInKer midhom x → isInIm lhom x) →
+         ((x : fst H) → isInKer rhom x → isInIm midhom x) →
+         isEquiv (fst midhom)
+  main lhom midhom rhom lexact rexact =
+    BijectionIsoToGroupEquiv {G = G} {H = H}
+      bijIso' .fst .snd
+    where
+    bijIso' : BijectionIso G H
+    BijectionIso.fun bijIso' = midhom
+    BijectionIso.inj bijIso' x inker =
+      PT.rec (GroupStr.is-set (snd G) _ _)
+           (λ s → sym (snd s) ∙ IsGroupHom.pres1 (snd lhom))
+           (lexact _ inker)
+    BijectionIso.surj bijIso' x = rexact x refl

@@ -104,3 +104,14 @@ GroupIsoUnitGroup→isContr is =
 →UnitHom : ∀ {ℓ} (G : Group ℓ) → GroupHom G UnitGroup₀
 fst (→UnitHom G) _ = tt
 snd (→UnitHom G) = makeIsGroupHom λ _ _ → refl
+
+UnitGroupEquivUnit : GroupEquiv {ℓ-zero} {ℓ} UnitGroup₀ UnitGroup
+UnitGroupEquivUnit =
+  invGroupEquiv (contrGroupEquivUnit isContrUnit*)
+
+private
+  variable
+    ℓ' : Level
+
+UnitGroupIsoUnit : GroupIso {ℓ' = ℓ} UnitGroup₀ UnitGroup
+UnitGroupIsoUnit = invGroupIso (contrGroupIsoUnit (tt* , (λ { tt* → refl })))

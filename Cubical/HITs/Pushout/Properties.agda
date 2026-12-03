@@ -1200,3 +1200,34 @@ sec (LiftPushoutIso ℓP) (lift (push a i)) = refl
 ret (LiftPushoutIso ℓP) (inl (lift x)) = refl
 ret (LiftPushoutIso ℓP) (inr (lift x)) = refl
 ret (LiftPushoutIso ℓP) (push (lift a) i) = refl
+
+pushoutFunEqIso : ∀ {ℓA ℓA' ℓC ℓB}
+  {A : Type ℓA} {A' : Type ℓA'}
+  {C : Type ℓC} {B : Type ℓB}
+  (f : A → B) (g : A → C) (h : A' → B) (k : A' → C)
+  (K : Iso A A')
+  (q : f ≡ h ∘ Iso.fun K)
+  (p : g ∘ Iso.inv K ≡ k)
+  → Iso (Pushout f g) (Pushout h k)
+pushoutFunEqIso f g h k K q p =
+  pushoutIso f g h k (isoToEquiv K) (idEquiv _) (idEquiv _)
+    q (funExt (λ x → cong g (sym (Iso.ret K x)))
+    ∙ cong (_∘ Iso.fun K) p)
+
+pushoutLevelMix : ∀ {ℓA ℓB ℓC ℓC'}
+  {A : Type ℓA} {C : Type ℓC} {B : Type ℓB} {C' : Type ℓC'}
+   (f : A → B) (g : A → C) (g' : A → C')
+   (K : Iso C C')
+   (q : Iso.fun K ∘ g ≡ g')
+   → Iso (Pushout f g) (Pushout f g')
+pushoutLevelMix f g g' K q =
+  pushoutIso f g f g' (idEquiv _) (idEquiv _) (isoToEquiv K) refl q
+
+pushoutLevelMix* : ∀ {ℓA ℓB ℓB' ℓC}
+  {A : Type ℓA} {C : Type ℓC} {B : Type ℓB} {B' : Type ℓB'}
+  (f : A → B) (f' : A → B') (g : A → C)
+  (H : Iso B B')
+  (q : Iso.fun H ∘ f ≡ f')
+  → Iso (Pushout f g) (Pushout f' g)
+pushoutLevelMix* f f' g H q =
+  pushoutIso f g f' g (idEquiv _) (isoToEquiv H) (idEquiv _) q refl

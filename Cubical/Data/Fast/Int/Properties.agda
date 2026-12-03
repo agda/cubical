@@ -16,7 +16,7 @@ open import Cubical.Data.Bool
 open import Cubical.Data.Empty as ⊥
 open import Cubical.Data.NatPlusOne.Base as ℕ₊₁
 open import Cubical.Data.Nat as ℕ hiding (
-    +-assoc ; +-comm ; min ; max ; minComm ; maxComm)
+    +-assoc ; +-comm ; min ; max ; minComm ; maxComm ; minIdem)
   renaming (_·_ to _·ℕ_; _+_ to _+ℕ_)
 open import Cubical.Data.Nat.Order as ℕ using ()
 open import Cubical.Data.Sum

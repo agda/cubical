@@ -452,3 +452,104 @@ pathFiber : {B : Type ℓ} (f : A → B)
   ((a , t) ≡ (a' , t' )) → Σ[ e ∈ a ≡ a' ] (t ≡ cong f e ∙ t')
 pathFiber {A} {B} f b {a} {a'} {t} {t'} e =
   J (λ X _ → Σ[ e ∈ a ≡ fst X ] (t ≡ cong f e ∙ (snd X))) (refl , lUnit t) e
+
+∙IsoOnLeft : {A : Type ℓ} {a b c : A} (p : a ≡ b) → Iso (b ≡ c) (a ≡ c)
+Iso.fun (∙IsoOnLeft p) = p ∙_
+Iso.inv (∙IsoOnLeft p) = (sym p) ∙_
+Iso.sec (∙IsoOnLeft p) q =
+  assoc p (sym p) q ∙ cong (_∙ q) (rCancel p) ∙ lUnit q ⁻¹
+Iso.ret (∙IsoOnLeft p) q =
+  assoc (sym p) p q ∙ cong (_∙ q) (lCancel p) ∙ lUnit q ⁻¹
+
+∙IsoOnRight : {A : Type ℓ} {a b c : A} (p : b ≡ c) → Iso (a ≡ b) (a ≡ c)
+Iso.fun (∙IsoOnRight p) = _∙ p
+Iso.inv (∙IsoOnRight p) = _∙ (sym p)
+Iso.sec (∙IsoOnRight p) q =
+  sym (assoc _ _ _) ∙ cong (q ∙_) (lCancel p) ∙ rUnit q ⁻¹
+Iso.ret (∙IsoOnRight p) q =
+  sym (assoc _ _ _) ∙ cong (q ∙_) (rCancel p) ∙ rUnit q ⁻¹
+
+lUnitIsoLeft : {A : Type ℓ} {a b : A} (p q : a ≡ b)
+  → Iso (refl ∙ p ≡ q) (p ≡ q)
+lUnitIsoLeft p q = ∙IsoOnLeft (lUnit p)
+
+lUnitIsoRight : {A : Type ℓ} {a b : A} (p q : a ≡ b)
+  → Iso (p ≡ q) (p ≡ refl ∙ q)
+lUnitIsoRight p q = ∙IsoOnRight (lUnit q)
+
+rUnitIsoLeft : {A : Type ℓ} {a b : A} (p q : a ≡ b)
+  → Iso (p ∙ refl ≡ q) (p ≡ q)
+rUnitIsoLeft p q = ∙IsoOnLeft (rUnit p)
+
+rUnitIsoRight : {A : Type ℓ} {a b : A} (p q : a ≡ b)
+  → Iso (p ≡ q) (p ≡ q ∙ refl)
+rUnitIsoRight p q = ∙IsoOnRight (rUnit q)
+
+lCancelIsoLeftLeft : {A : Type ℓ} {a b c : A} (p p' : b ≡ c) (q : a ≡ b)
+  → Iso (refl ∙ p ≡ p') ((sym q) ∙ q ∙ p ≡ p')
+lCancelIsoLeftLeft p p' q = ∙IsoOnLeft (assoc _ _ _ ∙ cong (_∙ p) (lCancel q))
+
+rCancelIsoLeftLeft : {A : Type ℓ} {a b c : A} (p p' : b ≡ c) (q : b ≡ a)
+  → Iso (refl ∙ p ≡ p') (q ∙ (sym q) ∙ p ≡ p')
+rCancelIsoLeftLeft p p' q = ∙IsoOnLeft (assoc _ _ _ ∙ cong (_∙ p) (rCancel q))
+
+lCancelIsoRightLeft : {A : Type ℓ} {a b c : A} (p p' : a ≡ b) (q : c ≡ b)
+  → Iso (p ∙ refl ≡ p') (p ∙ (sym q) ∙ q ≡ p')
+lCancelIsoRightLeft p p' q = ∙IsoOnLeft (cong (p ∙_) (lCancel q))
+
+rCancelIsoRightLeft : {A : Type ℓ} {a b c : A} (p p' : a ≡ b) (q : b ≡ c)
+  → Iso (p ∙ refl ≡ p') (p ∙ q ∙ (sym q) ≡ p')
+rCancelIsoRightLeft p p' q = ∙IsoOnLeft (cong (p ∙_) (rCancel q))
+
+∙LeftIso : {A : Type ℓ} {a b c : A} (p p' : b ≡ c) (q : a ≡ b)
+  → Iso (p ≡ p') (q ∙ p ≡ q ∙ p')
+∙LeftIso p p' q = congPathIso (λ _ → isoToEquiv (∙IsoOnLeft q))
+
+∙RightIso : {A : Type ℓ} {a b c : A} (p p' : a ≡ b) (q : b ≡ c)
+  → Iso (p ≡ p') (p ∙ q ≡ p' ∙ q)
+∙RightIso p p' q = congPathIso (λ _ → isoToEquiv (∙IsoOnRight q))
+
+assocIsoLeft : {A : Type ℓ} {a b c d : A} (p : a ≡ b) (q : b ≡ c) (r : c ≡ d)
+  (s : a ≡ d) → Iso ((p ∙ q) ∙ r ≡ s) (p ∙ q ∙ r ≡ s)
+assocIsoLeft p q r s = ∙IsoOnLeft (assoc p q r)
+
+swapSymLeftIso : {A : Type ℓ} {x y z : A} (p : x ≡ y) (q : x ≡ z)
+  (r : z ≡ y) → Iso ((sym q) ∙ p ≡ r) (p ≡ q ∙ r)
+swapSymLeftIso p q r =
+  compIso (∙LeftIso ((sym q) ∙ p) r q)
+  (compIso (invIso (lCancelIsoLeftLeft p (q ∙ r) (sym q)))
+           (lUnitIsoLeft p (q ∙ r)))
+
+swapSymRightIso : {A : Type ℓ} {x y z : A} (p : x ≡ y) (q : z ≡ y)
+  (r : x ≡ z) → Iso (p ∙ sym q ≡ r) (p ≡ r ∙ q)
+swapSymRightIso p q r =
+  compIso (∙RightIso (p ∙ (sym q)) r q)
+  (compIso (assocIsoLeft p (sym q) q (r ∙ q))
+  (compIso (invIso (rCancelIsoRightLeft p (r ∙ q) (sym q)))
+           (rUnitIsoLeft p (r ∙ q))))
+
+swapSymLeftIso' : {A : Type ℓ} {x y : A} (p : x ≡ y) (q : x ≡ y)
+  → Iso (p ≡ q) (refl ≡ (sym p) ∙ q)
+swapSymLeftIso' p q =
+  invIso
+  (compIso symIso
+  (compIso (swapSymLeftIso q p refl)
+           (invIso (compIso symIso (rUnitIsoRight q p)))))
+
+swapSymRightIso' : {A : Type ℓ} {x y : A} (p : x ≡ y) (q : x ≡ y)
+  → Iso (p ≡ q) (p ∙ (sym q) ≡ refl)
+swapSymRightIso' p q =
+  invIso
+  (compIso (swapSymRightIso p q refl)
+  (compIso symIso
+  (compIso (lUnitIsoLeft q p) symIso)))
+
+conjReflSymIso : {A : Type ℓ} {x y : A} (p : x ≡ x) (q : x ≡ y)
+  → Iso ((sym q) ∙ (sym p) ∙ q ≡ refl) ((sym q) ∙ p ∙ q ≡ refl)
+conjReflSymIso p q =
+  compIso (swapSymLeftIso ((sym p) ∙ q) q refl)
+  (compIso symIso
+  (compIso (rUnitIsoLeft q ((sym p) ∙ q))
+  (compIso symIso
+  (compIso (swapSymLeftIso q p q)
+  (compIso (swapSymLeftIso' q (p ∙ q)) symIso)))))
