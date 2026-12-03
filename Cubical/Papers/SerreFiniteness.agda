@@ -5,42 +5,31 @@ This is a summary file to accompany the paper
   A computer formalisation of the Serre finiteness theorem
   Reid Barton, Axel Ljungström, Owen Milner, Anders Mörtberg
 
-Checked against the agda/cubical library (commit d0b9c7b0e9e4f816422c3447d7983b03274dd829, Wed May 13 2026) using Agda 2.8.0
-
 -}
-
 {-# OPTIONS --safe #-}
-
 module Cubical.Papers.SerreFiniteness where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Pointed
 open import Cubical.Foundations.HLevels
-open import Cubical.Foundations.Equiv
-open import Cubical.Foundations.Function
-open import Cubical.Foundations.Univalence
 
-open import Cubical.Algebra.Group
 open import Cubical.Algebra.AbGroup
 open import Cubical.Algebra.AbGroup.Instances.DirectProduct
-open import Cubical.Algebra.AbGroup.Instances.Int
 open import Cubical.Algebra.AbGroup.Instances.IntMod renaming (ℤAbGroup/_ to ℤMod)
+open import Cubical.Algebra.AbGroup.FinitePresentation
+open import Cubical.Algebra.AbGroup.FinitePresentation.Classification
 
 open import Cubical.Data.Empty
 open import Cubical.Data.Nat
 open import Cubical.Data.Nat.Order
-open import Cubical.Data.Bool hiding (_≤_)
-open import Cubical.Data.Sigma
 
 open import Cubical.Homotopy.Connected
 open import Cubical.Homotopy.Group.Base
-open import Cubical.Homotopy.Freudenthal
 open import Cubical.Homotopy.Loopspace
 open import Cubical.Homotopy.EilenbergMacLane.Base
 
 open import Cubical.HITs.Sn hiding (S)
 open import Cubical.HITs.Pushout
-open import Cubical.HITs.Truncation
 open import Cubical.HITs.Susp
 open import Cubical.HITs.SmashProduct
 open import Cubical.HITs.Join
@@ -48,40 +37,21 @@ open import Cubical.HITs.Wedge
 
 open import Cubical.CW.Base
 open import Cubical.CW.Instances.Pushout
+open import Cubical.CW.Instances.Susp
+
+open import Cubical.Homotopy.CofiberSequence
+open import Cubical.Homotopy.FiberSequence.Base
+open import Cubical.Homotopy.FiberSequence.LES
+open import Cubical.Homotopy.FiberSequence.Puppe
+open import Cubical.Homotopy.ConnectedCover.Base
+open import Cubical.Homotopy.ConnectedCover.EMFiber
+
+open import Cubical.Homotopy.SerreFiniteness.StablyAlmostFinite
+open import Cubical.Homotopy.SerreFiniteness.Ganea
+open import Cubical.Homotopy.SerreFiniteness.Theorem
 
 variable
     ℓ : Level
-
-open import Cubical.Homotopy.SFT.Theorem
-
-open import Cubical.Homotopy.SFT.StablyAlmostFinite
-
-
-
-open import Cubical.Homotopy.SFT.Hurewicz
-
-open import Cubical.Homotopy.SFT.Ganea
-
-
-open import Cubical.Homotopy.FiberSequence.Base
-open import Cubical.Homotopy.FiberSequence.ChainOfFibers
-open import Cubical.Homotopy.CofiberSequence
-open import Cubical.Homotopy.FiberSequence.LES
-open import Cubical.Homotopy.FiberSequence.Puppe
-open import Cubical.Homotopy.FiberSequence.Exactness
-
-open import Cubical.Homotopy.ConnectedCover.Base
-open import Cubical.Homotopy.ConnectedCover.EMFiber
-open import Cubical.Homotopy.EilenbergMacLane.UniversalProperty.EquivPreservation
-open import Cubical.Homotopy.Freudenthal.Generalised
-open import Cubical.Homotopy.EilenbergMacLane.UniversalProperty
-open import Cubical.Homotopy.ConnectedCover.PointedEquivalences
-open import Cubical.Homotopy.ConnectedCover.Truncation
-open import Cubical.Homotopy.EilenbergMacLane.UniversalProperty.Lemmas
-open import Cubical.Algebra.AbGroup.FinitePresentation.Classification
-open import Cubical.Algebra.AbGroup.FinitePresentation
-open import Cubical.HITs.Susp.Base
-open import Cubical.CW.Instances.Susp
 
 ------ Section 2: Background ------
 
