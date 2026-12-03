@@ -25,6 +25,7 @@ open import Cubical.Data.Maybe
 open import Cubical.Relation.Nullary
 
 open import Cubical.Structures.Pointed
+open import Cubical.Data.Bool.Base using (true)
 
 private
  variable
@@ -396,3 +397,23 @@ module FinProdChar where
     helper (inl p) (inl q) = inl λ { zero j → p j ; (suc i) j → q i j }
     helper (inl _) (inr q) = inr (suc (q .fst) , q .snd .fst , q .snd .snd)
     helper (inr p) _ = inr (zero , p)
+
+==-diag : {n : ℕ} (a : Fin n) → a == a ≡ true
+==-diag zero = refl
+==-diag (suc a) = ==-diag a
+
+==-comm : {n : ℕ} (a b : Fin n) → (a == b) ≡ (b == a)
+==-comm zero zero = refl
+==-comm zero (suc b) = refl
+==-comm (suc a) zero = refl
+==-comm (suc a) (suc b) = ==-comm a b
+
+flast' : {n : ℕ} → Fin (ℕsuc n)
+flast' {n = ℕzero} = zero
+flast' {n = ℕsuc n} = suc flast'
+
+-- foldl for Fin
+foldlFin : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} {n}
+  → (A → B → B) → B → (Fin n → A) → B
+foldlFin {n = ℕzero}  _ b _ = b
+foldlFin {n = ℕsuc n} f b l = f (l flast') (foldlFin {n = n} f b (l ∘ weakenFin))

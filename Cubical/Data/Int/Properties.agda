@@ -9,7 +9,7 @@ open import Cubical.Relation.Nullary
 open import Cubical.Data.Empty as ⊥
 open import Cubical.Data.Bool
 open import Cubical.Data.Nat
-  hiding   (+-assoc ; min ; max ; minComm ; maxComm ; _≡ᵇ_ ; _<ᵇ_)
+  hiding   (+-assoc ; min ; max ; minComm ; maxComm ; minIdem ; _≡ᵇ_ ; _<ᵇ_)
   renaming (_·_ to _·ℕ_; _+_ to _+ℕ_ ; +-comm to +ℕ-comm ;
     ·-assoc to ·ℕ-assoc ; ·-comm to ·ℕ-comm ; isEven to isEvenℕ ;
     isOdd to isOddℕ)
@@ -17,6 +17,8 @@ open import Cubical.Data.Sum
 open import Cubical.Data.Fin.Base
 open import Cubical.Data.Fin.Properties
 open import Cubical.Data.Int.Base
+open import Cubical.Data.FinData.Base as FD using (foldrFin ; weakenFin) renaming (Fin to FinData)
+open import Cubical.Data.FinData.Properties using (flast' ; foldlFin)
 
 IsZeroℤ : ℤ → Type
 IsZeroℤ = Bool→Type ∘ (_≡ᵇ pos 0)
@@ -1561,3 +1563,56 @@ sumFinℤHom {n = n} = sumFinGenHom _+_ 0 (λ _ → refl) +Comm +Assoc n
 clamp : ℤ → ℕ
 clamp (pos n) = n
 clamp (negsuc n) = zero
+
+elimFin-alt++ : (n : ℕ) (a a' : ℤ) (b b' : (x : Fin n) → ℤ) (s : _)
+  → elimFin-alt {m = n} {A = λ _ → ℤ} a b s
+  + elimFin-alt {m = n} {A = λ _ → ℤ} a' b' s
+  ≡ elimFin-alt {m = n} {A = λ _ → ℤ} (a + a') (λ x → b x + b' x) s
+elimFin-alt++ zero a a' b b' (zero , p) = refl
+elimFin-alt++ (suc n) a a' b b' (zero , p) = refl
+elimFin-alt++ (suc n) a a' b b' (suc s , p) = refl
+
+sumFinℤSwap : {n m : ℕ} (F : Fin n → Fin m → ℤ)
+  → sumFinℤ {n = n} (λ x → sumFinℤ {n = m} (F x))
+   ≡ sumFinℤ {n = m} (λ y → sumFinℤ {n = n} (λ x → F x y))
+sumFinℤSwap {n = n} {m} F =
+  sumFinGenSwap {n = n} {m} _+_ 0 F (λ _ → refl) +Comm +Assoc
+
+-- sumFinℤ commutes with multiplication
+sumFinℤMult : {n : ℕ} (a : ℤ) (F : Fin n → ℤ)
+  → a · sumFinℤ {n = n} F ≡ sumFinℤ {n = n} (λ x → a · F x)
+sumFinℤMult {n = zero} a F = ·Comm a 0
+sumFinℤMult {n = suc n} a F =
+   ·DistR+ a (F flast) (sumFinℤ {n = n} (F ∘ injectSuc))
+  ∙ cong₂ _+_ refl (sumFinℤMult {n = n} a (F ∘ injectSuc))
+
+-- foldl = foldr
+foldlFin≡foldrFinℤ : (n : ℕ) (v : FinData n → ℤ)
+  → foldrFin _+_ 0 v ≡ foldlFin _+_ 0 v
+foldlFin≡foldrFinℤ zero v = refl
+foldlFin≡foldrFinℤ (suc zero) v = refl
+foldlFin≡foldrFinℤ (suc (suc n)) v =
+  cong (v FD.zero +_) (foldlFin≡foldrFinℤ (suc n) (v ∘ FD.suc))
+  ∙ +Assoc (v FD.zero) (v (FD.suc flast'))
+           (foldlFin {n = n} _+_ 0 (v ∘ FD.suc ∘ weakenFin))
+  ∙ cong₂ _+_ (+Comm (v FD.zero) (v (FD.suc flast')))
+              (λ _ → foldlFin {n = n} _+_ 0 (v ∘ FD.suc ∘ weakenFin))
+  ∙ sym (+Assoc (v (FD.suc flast')) (v FD.zero)
+         (foldlFin _+_ (pos 0) (λ x → v (FD.suc (weakenFin x)))))
+   ∙ cong (v (FD.suc flast') +_)
+          (cong₂ _+_ (λ _ → v FD.zero)
+                (sym (foldlFin≡foldrFinℤ n λ x → v (FD.suc (weakenFin x))))
+         ∙ (foldlFin≡foldrFinℤ (suc n) λ x → v (weakenFin x)))
+
+-- sumFinℤ = foldrFin
+sumFinℤ≡foldrFin : {n : ℕ} (x : Fin n → ℤ)
+  → sumFinℤ {n = n} x
+   ≡ foldrFin {n = n} _+_ (pos 0) (x ∘ FinData→Fin n)
+sumFinℤ≡foldrFin {n = zero} x = refl
+sumFinℤ≡foldrFin {n = suc n} f =
+  cong₂ _+_ (cong f (sym (FinData→Fin-flast {n = n})))
+    (sumFinℤ≡foldrFin {n = n} (f ∘ injectSuc)
+    ∙ foldlFin≡foldrFinℤ n (f ∘ injectSuc ∘ FinData→Fin n)
+    ∙ cong (foldlFin {n = n} _+_ (pos 0))
+      (funExt λ w → cong f (injectSuc-FinData→Fin {n = n} w)))
+  ∙ sym (foldlFin≡foldrFinℤ (suc n) (f ∘ FinData→Fin (suc n)))

@@ -27,6 +27,7 @@ open import Cubical.Algebra.AbGroup
 open import Cubical.Algebra.AbGroup.Instances.FreeAbGroup
 
 open import Cubical.Relation.Nullary
+open import Cubical.Foundations.HLevels
 
 open Sequence
 
@@ -196,3 +197,17 @@ snd (snd (finCW↑ m n p C)) k =
   subst (λ r → isEquiv (CW↪ (fst C , snd C .fst) r))
         (sym (+-assoc k (fst p) m) ∙ cong (k +ℕ_) (snd p))
         (snd C .snd (k +ℕ fst p))
+
+isFinCW-def : {X : Type ℓ} → isFinCW X ≃ (∥ (Σ[ C ∈ finCW ℓ ] (X ≡ fst C)) ∥₁)
+isFinCW-def {ℓ = ℓ} {X = X} = propBiimpl→Equiv squash₁ squash₁
+  (PT.map (λ A → (X , ∣ A ∣₁) , refl))
+  (PT.rec squash₁ (uncurry (uncurry λ X' A p → help X' A X (sym p))))
+  where
+  help : (x : Type ℓ) (y : isFinCW x)
+      (X : Type ℓ)
+      (y₁ : x ≡ X) →
+      isFinCW X
+  help X A = J> A
+
+isFinCW-def-fun : {X : Type ℓ} → isFinCW X → (∥ (Σ[ C ∈ finCW ℓ ] X ≡ fst C) ∥₁)
+isFinCW-def-fun = fst isFinCW-def

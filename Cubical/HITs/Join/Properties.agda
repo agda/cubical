@@ -762,3 +762,71 @@ module _ {A : Type ℓ}{B : Type ℓ'} where
     (λ _ → isPropIsContr)
     (λ a → isContrJoinL (inhProp→isContr a isPropA))
     (λ b → isContrJoinR (inhProp→isContr b isPropB)))
+
+-- join of Unit
+joinUnit : Iso (join Unit Unit) Unit
+Iso.fun joinUnit (inl tt) = tt
+Iso.fun joinUnit (inr tt) = tt
+Iso.fun joinUnit (push tt tt i) = tt
+Iso.inv joinUnit tt = inl tt
+Iso.sec joinUnit tt = refl
+Iso.ret joinUnit (inl tt) = refl
+Iso.ret joinUnit (inr tt) = push tt tt
+Iso.ret joinUnit (push tt tt i) = λ j → push tt tt (i ∧ j)
+
+join→Unit : {X₀ X₁ : Type ℓ}
+             → (Iso.fun joinUnit) ∘ (join→ {A = X₀} {B = X₁}
+                                             (λ _ → tt)
+                                             (λ _ → tt))
+              ≡ (λ _ → tt)
+join→Unit = refl
+
+-- functoriality of join
+joinFunctExt : {ℓ₁ ℓ₂ ℓ₃ ℓ₄ ℓ₅ : Level}
+               {X₀ : Type ℓ} {X₁ : Type ℓ₁}
+               {Y₀ : Type ℓ₂} {Y₁ : Type ℓ₃}
+               {Z₀ : Type ℓ₄} {Z₁ : Type ℓ₅}
+               (f₀ : X₀ → Y₀) (f₁ : X₁ → Y₁)
+               (g₀ : Y₀ → Z₀) (g₁ : Y₁ → Z₁)
+               (x : join X₀ X₁)
+             → (join→ (g₀ ∘ f₀) (g₁ ∘ f₁)) x ≡ ((join→ g₀ g₁) ∘ (join→ f₀ f₁)) x
+joinFunctExt f₀ f₁ g₀ g₁ (inl x) = refl
+joinFunctExt f₀ f₁ g₀ g₁ (inr x) = refl
+joinFunctExt f₀ f₁ g₀ g₁ (push a b i) = refl
+
+-- commutativity of join→
+join→-commExt : {ℓ₁ ℓ₂ ℓ₃ ℓ₄ : Level}
+                {W : Type ℓ₁} {X : Type ℓ₂} {Y : Type ℓ₃} {Z : Type ℓ₄}
+                (f : W → Y) (g : X → Z) (x : join X W)
+              → (join-commFun ∘ (join→ f g) ∘ join-commFun) x ≡ (join→ g f) x
+join→-commExt f g (inl x) = refl
+join→-commExt f g (inr x) = refl
+join→-commExt f g (push a b i) = refl
+
+join→-comm : {ℓ₁ ℓ₂ ℓ₃ ℓ₄ : Level}
+             {W : Type ℓ₁} {X : Type ℓ₂} {Y : Type ℓ₃} {Z : Type ℓ₄}
+             (f : W → Y) (g : X → Z)
+           → join-commFun ∘ (join→ f g) ∘ join-commFun ≡ (join→ g f)
+join→-comm f g = funExt (join→-commExt f g)
+
+joinFunct : {ℓ₁ ℓ₂ ℓ₃ ℓ₄ ℓ₅ : Level}
+            {X₀ : Type ℓ} {X₁ : Type ℓ₁}
+            {Y₀ : Type ℓ₂} {Y₁ : Type ℓ₃}
+            {Z₀ : Type ℓ₄} {Z₁ : Type ℓ₅}
+            (f₀ : X₀ → Y₀) (f₁ : X₁ → Y₁)
+            (g₀ : Y₀ → Z₀) (g₁ : Y₁ → Z₁)
+          → join→ (g₀ ∘ f₀) (g₁ ∘ f₁) ≡ (join→ g₀ g₁) ∘ (join→ f₀ f₁)
+joinFunct f₀ f₁ g₀ g₁ = funExt (joinFunctExt f₀ f₁ g₀ g₁)
+
+join∙-comm : {X Y : Pointed ℓ} → join∙ X Y ≡ join∙ Y X
+join∙-comm = ua∙ (isoToEquiv join-comm) (sym (push _ _))
+
+join-iso-join : (X X' Y : Type ℓ)
+  → Iso X X' → Iso (join X Y) (join X' Y)
+join-iso-join X X' Y is = Iso→joinIso is idIso
+
+join-iso-join∙ : (X X' Y : Pointed ℓ) (H : Iso (typ X) (typ X'))
+  (p : Iso.fun H (pt X) ≡ (pt X'))
+  → Iso.fun (join-iso-join (typ X) (typ X') (typ Y) H) (pt (join∙ X Y))
+     ≡ (pt (join∙ X' Y))
+join-iso-join∙ X X' Y H p = cong inl p

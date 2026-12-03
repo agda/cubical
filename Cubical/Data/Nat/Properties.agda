@@ -48,6 +48,10 @@ minComm zero (suc m) = refl
 minComm (suc n) zero = refl
 minComm (suc n) (suc m) = minSuc ∙∙ cong suc (minComm n m) ∙∙ sym minSuc
 
+minIdem : (a : ℕ) → min a a ≡ a
+minIdem zero = refl
+minIdem (suc a) = minSuc ∙ cong suc (minIdem a)
+
 max : ℕ → ℕ → ℕ
 max zero m = m
 max (suc n) zero = suc n

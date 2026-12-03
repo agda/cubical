@@ -67,6 +67,22 @@ Susp^'≡Susp^ (suc n) {A = A} = lem n ∙ Susp^'≡Susp^ n {A = Susp A}
   lem zero = refl
   lem (suc n) = cong Susp (lem n)
 
+Susp∙^ : ℕ → Pointed ℓ → Pointed ℓ
+Susp∙^ n x .fst = Susp^ n (typ x)
+Susp∙^ zero x .snd = pt x
+Susp∙^ (suc n) x .snd = Susp∙^ n (Susp∙ (typ x)) .snd
+
+Susp^Fun : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} (f : A → B)
+  (n : ℕ) → Susp^ n A → Susp^ n B
+Susp^Fun f zero = f
+Susp^Fun f (suc n) = Susp^Fun (suspFun f) n
+
+Susp^Fun∙ : ∀ {ℓ ℓ'} {A : Pointed ℓ} {B : Pointed ℓ'} (f : A →∙ B)
+  (n : ℕ) → Susp∙^ n A →∙ Susp∙^ n B
+fst (Susp^Fun∙ f n) = Susp^Fun (fst f) n
+snd (Susp^Fun∙ f zero) = snd f
+snd (Susp^Fun∙ f (suc n)) = Susp^Fun∙ (suspFun∙ (fst f)) n .snd
+
 UnitIsoSuspUnit : Iso Unit (Susp Unit)
 fun UnitIsoSuspUnit _ = north
 inv UnitIsoSuspUnit _ = tt

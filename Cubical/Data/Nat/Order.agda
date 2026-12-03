@@ -731,3 +731,13 @@ module _ (f : ℕ → ℕ) (fInc : ((n : ℕ) → f n < f (suc n))) where
           f (k + suc m)
             <≡⟨ fInc (k + suc m) ⟩
           f (suc k + suc m) ∎
+
+≱→<Dec : (m n : ℕ) → ¬ m ≥ n → (Dec (m < n)) → m < n
+≱→<Dec m n x (yes p) = p
+≱→<Dec m n ¬m≥n (no ¬p) = <-asym' λ n<m+1 → ¬m≥n (<-asym' ¬p)
+
+≱→< : (m n : ℕ) → ¬ m ≥ n → m < n
+≱→< m n x = ≱→<Dec m n x (<Dec m n)
+
+≰→≥ : (m n : ℕ) → ¬ m ≤ n → n ≤ m
+≰→≥ m n x = <-weaken (≱→< n m x)

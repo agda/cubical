@@ -591,3 +591,9 @@ module _ {X : Type ℓ} {Y : Type ℓ'} {Z : Type ℓ''} (setX : isSet X) (x₀ 
 
             ret : (z : Z) → retract (fun z) (inv z)
             ret _ fib = cong (fib .fst ,_) (sym (lUnit _))
+
+cancel-isEmbedding : {ℓ ℓ' ℓ'' : Level} {A : Type ℓ} {B : Type ℓ'} {C : Type ℓ''}
+  → (f : A → B) → (g : B → C)
+  → isEmbedding g → isEmbedding (g ∘ f) → isEmbedding f
+cancel-isEmbedding f g Embg Embgf w x
+  = isEquiv[equivFunA≃B∘f]→isEquiv[f] (cong f) (cong g , Embg (f w) (f x)) (Embgf w x)

@@ -566,3 +566,60 @@ makeℤ[]/Equiv {n = n} {T = T} ϕ ψ m ind =
              (cong (λ X → compGroupHom X (GroupEquiv→GroupHom ψ)) ξ≡id))) x))
        ∙ secEq (fst ψ) _
        ∙ cong (fst m) (secEq (fst ϕ) x))
+
+ℤFinGenerator-fsuc : (n : ℕ) (a b : Fin n)
+  → ℤFinGenerator {n = n} a b ≡ ℤFinGenerator {n = suc n} (fsuc a) (fsuc b)
+ℤFinGenerator-fsuc n a b with (fst a ≟ᵗ fst b)
+... | lt x = refl
+... | eq x = refl
+... | gt x = refl
+
+-- ℤ[Fin n] → ℤⁿ
+ℤ[Fin]→ℤᵐFun : (m : ℕ)
+  → ℤ[Fin m ] .fst → dirProdAbIt m ℤAbGroup .fst
+ℤ[Fin]→ℤᵐFun zero f = lift tt
+ℤ[Fin]→ℤᵐFun (suc m) f = (f fzero) , (ℤ[Fin]→ℤᵐFun m (f ∘ fsuc))
+
+ℤ[Fin]→ℤᵐisHom : (m : ℕ) (f g : ℤ[Fin m ] .fst)
+  → ℤ[Fin]→ℤᵐFun m (λ x → f x + g x)
+  ≡ AbGroupStr._+_ (snd (dirProdAbIt m ℤAbGroup))
+                   (ℤ[Fin]→ℤᵐFun m f)
+                   (ℤ[Fin]→ℤᵐFun m g)
+ℤ[Fin]→ℤᵐisHom zero f g = refl
+ℤ[Fin]→ℤᵐisHom (suc m) f g = ΣPathP (refl , ℤ[Fin]→ℤᵐisHom m _ _)
+
+ℤ[Fin]→ℤᵐ : (m : ℕ) → AbGroupHom ℤ[Fin m ] (dirProdAbIt m ℤAbGroup)
+fst (ℤ[Fin]→ℤᵐ m) = ℤ[Fin]→ℤᵐFun m
+snd (ℤ[Fin]→ℤᵐ m) = makeIsGroupHom (ℤ[Fin]→ℤᵐisHom m)
+
+-- ℤⁿ → ℤ[Fin n]
+ℤᵐ→ℤ[Fin]Fun : (m : ℕ) → (dirProdAbIt m ℤAbGroup) .fst → ℤ[Fin m ] .fst
+ℤᵐ→ℤ[Fin]Fun zero _ _ = 0
+ℤᵐ→ℤ[Fin]Fun (suc m) (x , t) = elimFin-alt x (ℤᵐ→ℤ[Fin]Fun m t)
+
+ℤᵐ→ℤ[Fin]isHom : (m : ℕ) (x y : (dirProdAbIt m ℤAbGroup) .fst)
+  → ℤᵐ→ℤ[Fin]Fun m (AbGroupStr._+_ (snd (dirProdAbIt m ℤAbGroup)) x y)
+  ≡ λ a → ℤᵐ→ℤ[Fin]Fun m x a + ℤᵐ→ℤ[Fin]Fun m y a
+ℤᵐ→ℤ[Fin]isHom zero x y = refl
+ℤᵐ→ℤ[Fin]isHom (suc zero) x y = funExt λ { (zero , y) → refl}
+ℤᵐ→ℤ[Fin]isHom (suc (suc m)) (x , x') (y , y') i (zero , t) = x + y
+ℤᵐ→ℤ[Fin]isHom (suc (suc m)) (x , x') (y , y') i (suc s , t) =
+  ℤᵐ→ℤ[Fin]isHom (suc m) x' y' i (s , t)
+
+ℤᵐ→ℤ[Fin] : (m : ℕ) → AbGroupHom  (dirProdAbIt m ℤAbGroup) ℤ[Fin m ]
+fst (ℤᵐ→ℤ[Fin] m) = ℤᵐ→ℤ[Fin]Fun m
+snd (ℤᵐ→ℤ[Fin] m) = makeIsGroupHom (ℤᵐ→ℤ[Fin]isHom m)
+
+-- Main result: ℤ[Fin n] ≅ ℤⁿ
+ℤ[Fin]≅ℤᵐ : (m : ℕ) → AbGroupIso ℤ[Fin m ] (dirProdAbIt m ℤAbGroup)
+Iso.fun (fst (ℤ[Fin]≅ℤᵐ m)) = ℤ[Fin]→ℤᵐ m .fst
+Iso.inv (fst (ℤ[Fin]≅ℤᵐ m)) = ℤᵐ→ℤ[Fin] m .fst
+Iso.sec (fst (ℤ[Fin]≅ℤᵐ zero)) _ = refl
+Iso.sec (fst (ℤ[Fin]≅ℤᵐ (suc zero))) (s , t) = refl
+Iso.sec (fst (ℤ[Fin]≅ℤᵐ (suc (suc m)))) (s , t) =
+  ΣPathP (refl , Iso.sec (fst (ℤ[Fin]≅ℤᵐ (suc m))) t)
+Iso.ret (fst (ℤ[Fin]≅ℤᵐ (suc zero))) f i (zero , s) = f fzero
+Iso.ret (fst (ℤ[Fin]≅ℤᵐ (suc (suc m)))) f i (zero , s) = f fzero
+Iso.ret (fst (ℤ[Fin]≅ℤᵐ (suc (suc m)))) f i (suc x , s) =
+  Iso.ret (fst (ℤ[Fin]≅ℤᵐ (suc m))) (f ∘ fsuc) i (x , s)
+snd (ℤ[Fin]≅ℤᵐ m) = ℤ[Fin]→ℤᵐ m .snd

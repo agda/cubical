@@ -76,6 +76,9 @@ record AbGroupStr (A : Type ℓ) : Type (ℓ-suc ℓ) where
 AbGroup : ∀ ℓ → Type (ℓ-suc ℓ)
 AbGroup ℓ = TypeWithStr ℓ AbGroupStr
 
+AbGroup₀ : Type₁
+AbGroup₀ = AbGroup ℓ-zero
+
 module _ {G : Type ℓ} {0g : G} {_+_ : G → G → G} { -_ : G → G}
          (is-setG : isSet G)
          (+Assoc   : (x y z : G) → x + (y + z) ≡ (x + y) + z)
