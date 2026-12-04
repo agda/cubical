@@ -31,7 +31,7 @@ open import Cubical.Algebra.DistLattice.Base
 
 infix  35  _∧_
 infix  30  _∨_
-infixl 36  ¬_
+infixr 36  ¬_
 infix  20  _⊢_
 infix  23  _∷_
 
@@ -274,7 +274,7 @@ module _ {Γ : ctxt} where
   LindenbaumTarski : Type
   LindenbaumTarski = Formula / _∼_
 
-  infixl 25 ¬/_
+  infixr 25 ¬/_
 
   _∧/_ : LindenbaumTarski → LindenbaumTarski → LindenbaumTarski
   A ∧/ B = setQuotBinOp ∼-refl ∼-refl _∧_ ∼-respects-∧ A B

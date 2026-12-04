@@ -278,7 +278,7 @@ _ ≡⟨⟩ x≡y = x≡y
 
 ≡⟨⟩⟨⟩-syntax : (x y : A) → x ≡ y → y ≡ z → z ≡ w → x ≡ w
 ≡⟨⟩⟨⟩-syntax x y p q r = p ∙∙ q ∙∙ r
-infixr 3 ≡⟨⟩⟨⟩-syntax
+infixl 3 ≡⟨⟩⟨⟩-syntax
 syntax ≡⟨⟩⟨⟩-syntax x y B C = x ≡⟨ B ⟩≡ y ≡⟨ C ⟩≡
 
 _≡⟨_⟩≡⟨_⟩_ : (x : A) → x ≡ y → y ≡ z → z ≡ w → x ≡ w
