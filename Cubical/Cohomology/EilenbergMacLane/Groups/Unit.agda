@@ -24,12 +24,7 @@ open import Cubical.Data.Unit
 
 H⁰[Unit,G]≅G : ∀ {ℓ} {G : AbGroup ℓ}
   → AbGroupEquiv (coHomGr 0 G Unit) G
-H⁰[Unit,G]≅G {G = G} = H⁰conn isConnectedUnit G
-  where
-  isConnectedUnit : isConnected 2 Unit
-  fst isConnectedUnit = ∣ tt ∣
-  snd isConnectedUnit = Trunc.elim (λ _ → isOfHLevelPath 2 (isOfHLevelTrunc 2) _ _)
-                        λ _ → refl
+H⁰[Unit,G]≅G {G = G} = H⁰conn (isConnectedUnit 2) G
 
 isContr-Hⁿ⁺¹[Unit,G] : ∀ {ℓ} {G : AbGroup ℓ} (n : ℕ)
   → isContr (coHom (suc n) G Unit)

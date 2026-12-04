@@ -80,3 +80,15 @@ private
 
   test₄ : Path (Fin 8192) (-ₘ 32 ·ₘ 64 +ₘ 256) 6400
   test₄ = refl
+
+-- some modular arithmetic lemmas
+-ₘ-fzero : (n : ℕ) → -ₘ_ {n = n} fzero ≡ fzero
+-ₘ-fzero n = sym (+ₘ-lUnit (-ₘ_ {n = n} fzero))
+           ∙ +ₘ-rCancel {n = n} fzero
+
+-ₘ< : ∀ {n : ℕ} (x : ℕ) (y : suc x <ᵗ suc n)
+  → fst (-ₘ (suc x , y)) ≡ n ∸ x
+-ₘ< {n = n} x t = goal
+  where
+  goal : (n ∸ x) mod (suc n) ≡ n ∸ x
+  goal = <→mod≡id (n ∸ x) (suc n) (suc-≤-suc (∸-≤ n x))

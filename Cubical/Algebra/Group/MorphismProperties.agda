@@ -309,3 +309,23 @@ BijectionIso→GroupIso {G = G} {H = H} i = grIso
 
 BijectionIsoToGroupEquiv : BijectionIso G H → GroupEquiv G H
 BijectionIsoToGroupEquiv i = GroupIso→GroupEquiv (BijectionIso→GroupIso i)
+
+-- Projections and inclusions for direct products
+module _ {ℓ ℓ' : Level} (G : Group ℓ) (H : Group ℓ') where
+  dirProdProjFst : GroupHom (DirProd G H) G
+  dirProdProjFst .fst = fst
+  dirProdProjFst .snd = makeIsGroupHom λ _ _ → refl
+
+  dirProdProjSnd : GroupHom (DirProd G H) H
+  dirProdProjSnd .fst = snd
+  dirProdProjSnd .snd = makeIsGroupHom λ _ _ → refl
+
+  dirProdInjFst : GroupHom G (DirProd G H)
+  dirProdInjFst .fst x = (x , GroupStr.1g (snd H))
+  dirProdInjFst .snd = makeIsGroupHom λ _ _
+    → ΣPathP (refl , (sym (GroupStr.·IdR (snd H) (GroupStr.1g (snd H)))))
+
+  dirProdInjSnd : GroupHom H (DirProd G H)
+  dirProdInjSnd .fst x = (GroupStr.1g (snd G) , x)
+  dirProdInjSnd .snd = makeIsGroupHom λ _ _
+    → ΣPathP (sym (GroupStr.·IdR (snd G) (GroupStr.1g (snd G))) , refl)

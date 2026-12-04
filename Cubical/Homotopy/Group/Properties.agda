@@ -8,12 +8,16 @@ open import Cubical.Homotopy.Group.Base
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Pointed
 open import Cubical.Foundations.Equiv
+open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Isomorphism
 
 open import Cubical.HITs.PropositionalTruncation
 open import Cubical.HITs.SetTruncation as ST
 open import Cubical.HITs.Truncation as TR
 
 open import Cubical.Data.Nat
+open import Cubical.Data.Nat.Order using (_≤_ ; pred-≤-pred)
+open import Cubical.Data.Empty as ⊥
 
 open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.AbGroup
@@ -80,3 +84,28 @@ connectedFun→π'Surj : ∀ {ℓ} {A B : Pointed ℓ} (n : ℕ) (f : A →∙ B
 connectedFun→π'Surj n f conf =
   transport (λ i → isSurjective (GroupHomπ≅π'PathP-hom n f i))
             (connectedFun→πSurj n f conf)
+
+private
+  variable
+    ℓ : Level
+
+πLowHLevel : ∀ {ℓ} {A : Pointed ℓ} → (n : ℕ) → isOfHLevel (suc n) (typ A) → isContr (π n A)
+πLowHLevel {A = A} zero p =
+  isContr→isContrSetTrunc (pt A , p _)
+πLowHLevel (suc n) p =
+  subst isContr (isoToPath (Iso-πΩ-π n)) (πLowHLevel n (p _ _))
+
+πVanish : ∀ {ℓ} {A : Pointed ℓ} (n m : ℕ) (le : n ≤ suc m) (hA : isOfHLevel n (fst A)) → isContr (π m A)
+πVanish zero m le HA = πLowHLevel m (isProp→isOfHLevelSuc m (isContr→isProp HA))
+πVanish {A = A} (suc zero) zero le HA =
+  πLowHLevel zero (isProp→isOfHLevelSuc zero HA)
+πVanish {A = A} (suc (suc n)) zero le HA =
+  ⊥.rec (snotz (cong predℕ (+-comm (suc (suc n)) (le .fst) ∙ snd le)))
+πVanish {A = A} (suc n) (suc m) le HA =
+  subst isContr
+    (isoToPath (Iso-πΩ-π m))
+    (πVanish {A = Ω A} n m (pred-≤-pred le) (isOfHLevelPath' n HA _ _))
+
+π'Vanish : ∀ {ℓ} {A : Pointed ℓ} (n m : ℕ) (le : n ≤ suc m) (hA : isOfHLevel n (fst A))
+  → isContr (π' m A)
+π'Vanish n m le hA = isOfHLevelRetractFromIso 0 (setTruncIso (IsoSphereMapΩ m)) (πVanish n m le hA)

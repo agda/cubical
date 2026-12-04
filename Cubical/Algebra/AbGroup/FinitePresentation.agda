@@ -30,6 +30,9 @@ record FinitePresentation (A : AbGroup ℓ) : Type ℓ where
 isFinitelyPresented : AbGroup ℓ → Type ℓ
 isFinitelyPresented G = ∥ FinitePresentation G ∥₁
 
+isPropIsFinitelyPresented : {A : AbGroup ℓ} → isProp (isFinitelyPresented A)
+isPropIsFinitelyPresented = squash₁
+
 open FinitePresentation
 GrIsoPresFinitePresentation : ∀ {ℓ ℓ'} {A : AbGroup ℓ} {B : AbGroup ℓ'}
   → AbGroupIso A B → FinitePresentation A → FinitePresentation B

@@ -22,3 +22,10 @@ isFinCWJoin A B =
   subst isFinCW (joinPushout≡join (fst A) (fst B)) (isFinCWJoinPushout A B)
 
 -- todo: joins of arbitrary complexes
+
+private
+  variable
+    ℓ : Level
+
+isFinCW→isFinCWJoin : {X Y : Type ℓ} → isFinCW X → isFinCW Y → isFinCW (join X Y)
+isFinCW→isFinCWJoin cwX cwY = isFinCWJoin (_ , cwX) (_ , cwY)
