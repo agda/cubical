@@ -1,16 +1,14 @@
 {-
-Please do not move this file. Changes should only be made if
-necessary.
 
-This file contains pointers to the code examples and main results from
-the paper:
+Please do not move this file. Changes should only be made if necessary.
+
+This file contains pointers to the code examples and main results from the paper:
 
   Formalising and computing the fourth homotopy group of the 3-sphere in Cubical Agda
+
 -}
-
--- The "--safe" flag ensures that there are no postulates or
--- unfinished goals
-
+-- The "--safe" flag ensures that there are no postulates or unfinished goals
+{-# OPTIONS --safe #-}
 module Cubical.Papers.Pi4S3-JournalVersion where
 
 -- Misc.
@@ -105,7 +103,7 @@ open Prelude using (funExt; funExt⁻; cong)
 -- PathP
 open Prelude using (PathP)
 
--- cirlce-indution
+-- circle induction
 open Circle using (elim)
 
 --- 2.2 More higher inductive types ---
@@ -157,7 +155,7 @@ open H-Spaces using (HSpace)
 -- Note that the indexing is off by 1.
 open HomotopyGroups using (π'Gr ; πGr)
 
--- Proposition 3.2 - Long exact sequence of homotoy groups
+-- Proposition 3.2 - Long exact sequence of homotopy groups
 module ExactSeq = πLES
 
 -- σ (definition 3.3)
@@ -175,7 +173,7 @@ open S¹Hopf using (IsoS³TotalHopf)
 -- Note that the indexing is off by 2.
 open Spheres using (sphereConnected)
 
--- Proposition 3.8 (πₙSᵐ vanishishing for n < m)
+-- Proposition 3.8 (πₙSᵐ vanishing for n < m)
 isContr-πₙSᵐ-low : (n m : ℕ) → n < m → isContr (π n (S₊∙ m))
 isContr-πₙSᵐ-low n m l =
   transport (cong isContr (sym (ua h)))
@@ -197,7 +195,7 @@ isContr-πₙSᵐ-low n m l =
           (pathToEquiv (cong ∥_∥₂ (isoToPath (IsoΩSphereMap n)))))
 
 -- Theorem 3.9 (Freudenthal Suspension Theorem)
-open Freudenthal using (isConnectedσ) -- formalized by Evan Cavallo
+open Freudenthal using (isConnectedσ) -- formalised by Evan Cavallo
 
 -- Corollary 3.10 (πₙSⁿ≅ℤ with identity as generator)
 open Stable using (πₙ'Sⁿ≅ℤ ; πₙ'Sⁿ≅ℤ-idfun∙)
@@ -212,15 +210,10 @@ the crucial results here -}
 
 --- 4.1 The James construction ---
 -- Expository section only. No formalisation following this part of
--- the paper.
+-- the paper: Propositions 4.1 and 4.2 are not formalised here, and
+-- Theorem 4.3 is obtained directly from Proposition 4.7 below.
 
---- 4.2 The James construction ---
-
--- Lemma 3 (the family of automorphisms on ∥J₂S²∥₃
-open James₁ using (∥Pushout⋁↪fold⋁S²∥₅≃∥Pushout⋁↪fold⋁S²∥₅)
-
-
----- B. Formalization of the James construction ----
+--- 4.2 Formalisation of the James construction ---
 
 -- Definition 4.4: J₂S²
 open James₁ using (Pushout⋁↪fold⋁S₊2)
@@ -231,7 +224,7 @@ open Sphere using (S²)
 -- Lemma 4.5
 -- Omitted (used implicitly)
 
--- Lemma 4.6 (the family of automorphisms on ∥J₂S²∥₃
+-- Lemma 4.6 (the family of automorphisms on ∥J₂S²∥₃)
 open James₁ using (∥Pushout⋁↪fold⋁S²∥₅≃∥Pushout⋁↪fold⋁S²∥₅)
 
 -- Proposition 4.7: Ω ∥S³∥₄ ≃ ∥J₂S²∥₃
@@ -247,11 +240,10 @@ open Whitehead using ([_∣_])
 -- Theorem 4.9 is omitted as it is used implicitly in the proof of the main result
 
 -- Theorem 4.10 Blakers-Massey
-open BM using (isConnected-toPullback) -- formalized primarily (in a different form) by Kang Rongji
+open BM using (isConnected-toPullback) -- formalised primarily (in a different form) by Kang Rongji
 
--- Definition 4.11: The Brunerie number (note that, in the formalization
--- we have worked defined β as the image of the Hopf Invariant
--- directly)
+-- Definition 4.11: The Brunerie number (note that, in the formalisation,
+-- we have defined β as the image of the Hopf invariant directly)
 open BNumber using (Brunerie)
 
 -- Corollary 4.12: π₄S³ ≅ ℤ/βℤ
@@ -260,8 +252,7 @@ open BNumber using (BrunerieIso)
 
 ------ 5. BRUNERIE'S PROOF THAT |β| ≡ 2 ------
 
----- A. Cohomology Theory / B. Formalization of Chapter 5----
--- All formalizations marked with (BLM22) are borrowed from Brunerie,
+-- All formalisations marked with (BLM22) are borrowed from Brunerie,
 -- Ljungström, and Mörtberg, “Synthetic Integral Cohomology in Cubical
 -- Agda"
 
@@ -297,9 +288,9 @@ open HI-hom using (GroupHom-HopfInvariant-π')
 -- Proposition 5.4 (The Hopf invariant of the Brunerie element is ±2)
 open HI-β using (Brunerie'≡2)
 
--- Lemma 5.5 -- only included for presentation, omitted from frmalization
+-- Lemma 5.5 -- only included for presentation, omitted from formalisation
 
---- 5.1 The Gysin sequence ---
+--- 5.3 The Gysin sequence ---
 
 -- Proposition 5.6 (Gysin sequence)
 open Gysin using (Im-⌣e⊂Ker-p ; Ker-p⊂Im-⌣e
@@ -320,7 +311,7 @@ open HopfMap using (HopfInvariant-HopfMap)
 -- Theorem 5.10: π₄S³≅ℤ/2ℤ
 open π₄S³ using (π₄S³≃ℤ/2ℤ)
 
---- Formalisation of the Gysin sequence. ---
+--- 5.4 Formalisation of the Gysin sequence ---
 -- Lemma 5.11: (BLM22)
 open cupLaws using (assoc-helper)
 
@@ -372,14 +363,34 @@ open JoinGroup using (π*Gr≅π'Gr)
 open JoinGroup using (π*∘∙Hom)
 
 --- 6.3. The new synthetic proof that π₄(S³) ≅ ℤ/2ℤ
--- A relatively detailed accound of the proof is given in the formalisation:
+-- A relatively detailed account of the proof is given in the formalisation:
 open Direct
--- Note that the numbering of the ηs is shifted, with
--- η₁ being ∣ ∇ ∘ W ∣, η₂ being η₁ and η₃ being η₂.
-open Direct using (η₁ ; η₂ ; η₃)
+-- The numbering of the ηs agrees with the paper. In addition, η is
+-- the element [i₂ , i₂] : π₃(S²) and η₄ is (-2)·i₃ : π₃(S³).
+open Direct using (η ; η₁ ; η₂ ; η₃ ; η₄)
 
--- computation of η₂: the alternative definition and the computation
-open Direct using (η₃' ; computerIsoη₃)
+-- Lemma 6.11
+-- Omitted (used inline in the proofs of the lemmas below)
+
+-- Definition 6.12 (the isomorphism θ : π₃(S²) ≅ ℤ)
+open Direct using (π₃'S²≅ℤ)
+
+-- Lemma 6.13
+open Direct using (η↦η₁)
+
+-- Lemma 6.14 (stated in the inverse direction)
+open Direct using (η₂↦η₁)
+
+-- Lemma 6.15
+open Direct using (η₂↦η₃)
+
+-- Theorem 6.16: θ sends η to -2, and hence π₄(S³) ≅ ℤ/2ℤ
+open Direct using (η↦-2 ; BrunerieGroupEquiv)
+
+-- Theorem 6.17 and the computation of β₃: the alternative
+-- definition of η₃, the computation, and the resulting proof
+-- of π₄(S³) ≅ ℤ/2ℤ
+open Direct using (η₃' ; computerIsoη₃ ; BrunerieGroupEquiv'')
 
 --- 6.4. A stand-alone proof of Brunerie’s theorem?
 -- Theorem 6.18
@@ -388,8 +399,12 @@ open Direct using (η₃' ; computerIsoη₃)
 -- Definition of generalised Whitehead products ·w
 open Whitehead using (_·w_)
 
--- Proposition 6.22 (including Lemmas 19 and 20 and Proposition 6.21)
+-- Proposition 6.21 (Lemmas 6.19 and 6.20 are proved locally in its
+-- proof, as isConst-const* and Susp·w respectively)
 open Whitehead using (isConst-Susp·w)
+
+-- Proposition 6.22
+-- Follows directly from above but not formalised explicitly
 
 -- Theorem 6.23
 -- Follows directly from above but not formalised explicitly (awaiting
