@@ -7,10 +7,12 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Pointed
 open import Cubical.Foundations.GroupoidLaws
+open import Cubical.Foundations.Path
 
 open import Cubical.Data.Nat
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
+open import Cubical.Data.Bool
 
 open import Cubical.HITs.Susp renaming (toSusp to σ)
 open import Cubical.HITs.Pushout
@@ -22,6 +24,7 @@ open import Cubical.HITs.SetTruncation
 
 open import Cubical.Homotopy.Group.Base
 open import Cubical.Homotopy.Loopspace
+open import Cubical.Homotopy.Group.SuspensionMap
 
 open Iso
 open 3x3-span
@@ -568,3 +571,68 @@ module _ {ℓ ℓ' ℓ''} {A : Pointed ℓ}
 
     Susp·w∙ : suspFun∙ (_·w_ .fst) ≡ suspFun∙ (fst const*)
     Susp·w∙ = ΣPathP (Susp·w , refl)
+
+module _ {ℓ} {X : Pointed ℓ} {n m : ℕ}
+  (f : S₊∙ (suc n) →∙ X) (g : S₊∙ (suc m) →∙ X)
+  where
+  private
+    isConst-Susp·w∙ : (f : Susp∙ (S₊ n) →∙ X) (g : Susp∙ (S₊ m) →∙ X)
+      → cong (λ f → fst f north)
+                 (isConst-Susp·w {A = S₊∙ n} {B = S₊∙ m} f g) ≡ refl
+    isConst-Susp·w∙ f g = cong-∙ (λ f → fst f north) _ _
+          ∙ sym (lUnit _) ∙ cong-∙ (λ f → fst f north) _ _
+          ∙ sym (lUnit _)
+
+  isConst-Susp·[]-pre : suspFun∙ (fst ([ f ∣ g ]-pre)) ≡ const∙ _ _
+  isConst-Susp·[]-pre =
+    funExt∙ ((λ x → funExt⁻ (cong suspFun (funExt lem)) x
+           ∙ funExt⁻ (cong fst (isConst-Susp·w f' g')) x)
+          , sym (lUnit _) ∙ isConst-Susp·w∙ f' g' ∙ rUnit refl)
+    where
+    f' = f ∘∙ (inv (IsoSucSphereSusp n) , IsoSucSphereSusp∙ n)
+    g' = g ∘∙ (inv (IsoSucSphereSusp m) , IsoSucSphereSusp∙ m)
+
+    helper : (n : ℕ) (f : S₊∙ (suc n) →∙ X) (t : _)
+      → Ω→ (f ∘∙ (inv (IsoSucSphereSusp n) , IsoSucSphereSusp∙ n))
+            .fst (σ (S₊∙ n) t)
+      ≡ Ω→ f .fst (σS t)
+    helper zero f t =
+      cong₃ _∙∙_∙∙_ (cong sym (sym (lUnit _)))
+           (cong (cong (fst f))
+             (cong-∙ (inv (IsoSucSphereSusp zero))
+                     (merid t) (sym (merid true))
+             ∙ sym (rUnit _)))
+           (sym (lUnit _))
+    helper (suc n) f t i = Ω→ (∘∙-idˡ f i) .fst (σS t)
+
+    lem : (x : join (S₊ n) (S₊ m))
+        → fst [ f ∣ g ]-pre x ≡ fst (f' ·w g') x
+    lem (inl x) = refl
+    lem (inr x) = refl
+    lem (push a b i) j = (helper m g b (~ j) ∙ helper n f a (~ j)) i
+
+  isConst-Susp·[] : suspFun∙ ([ f ∣ g ] .fst) ≡ const∙ _ _
+  isConst-Susp·[] =
+    ΣPathP ((funExt (λ x → funExt⁻ (suspFunComp ([ f ∣ g ]-pre .fst)
+                                   (sphere→Join n m)) x
+           ∙ funExt⁻ (cong (_∘ suspFun (sphere→Join n m))
+             (cong fst isConst-Susp·[]-pre)) x))
+         , flipSquare (sym (lUnit _) ∙ sym (lUnit _)
+         ∙ isConst-Susp·w∙ _ _))
+
+Whitehead⊂kerSuspHom : ∀ {ℓ} {X : Pointed ℓ} {n m : ℕ}
+  → (x : π' (suc n) X) (y : π' (suc m) X)
+  → suspMapπ'Hom (n + m) .fst [ x ∣ y ]π' ≡ 1π' (suc (suc (n + m)))
+Whitehead⊂kerSuspHom =
+  elim2 (λ _ _ → isSetPathImplicit)
+    λ a b → cong ∣_∣₂ (suspMap≡ _ [ a ∣ b ] ∙ isConst-Susp·[] a b)
+  where
+  suspMap≡ : ∀ {ℓ} {X : Pointed ℓ} (n : ℕ) (f : S₊∙ (suc n) →∙ X)
+    → suspMap n f ≡ suspFun∙ (fst f)
+  suspMap≡ {X = X} n f =
+    ΣPathP ((funExt (λ { north → refl
+                       ; south → merid (pt X)
+                       ; (merid a i) j
+                       → compPath-filler (merid (fst f a))
+                           (sym (merid (pt X))) (~ j) i}))
+          , refl)
