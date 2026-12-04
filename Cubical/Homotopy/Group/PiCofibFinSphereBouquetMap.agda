@@ -14,7 +14,7 @@ open import Cubical.Foundations.Pointed
 
 open import Cubical.Data.Nat renaming (_+_ to _+ℕ_ ; _·_ to _·ℕ_)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Fin.Inductive
+open import Cubical.Data.Fin hiding (_/_)
 open import Cubical.Data.Nat.Order.Inductive
 open import Cubical.Data.Empty as ⊥
 open import Cubical.Data.Int
@@ -113,8 +113,8 @@ module πCofibFinSphereBouquetMap (n k m : ℕ)
               (fiber (fst inr') (inl tt))
     Iso.fun is1 ((tt , s) , p) = s , (sym p)
     Iso.inv is1 (s , p) = (tt , s) , sym p
-    Iso.rightInv is1 (s , p) = refl
-    Iso.leftInv is1 ((tt , s) , p) = refl
+    Iso.sec is1 (s , p) = refl
+    Iso.ret is1 ((tt , s) , p) = refl
 
     lem : isConnectedFun (suc (suc n +ℕ suc n)) (α∘inr .fst)
     lem = isConnectedComp _ _ _ (isEquiv→isConnected _ (isoToIsEquiv is1) _)
@@ -184,9 +184,9 @@ module πCofibFinSphereBouquetMap (n k m : ℕ)
       where
       lem1 : (s : Fin m) (w : S₊ (suc (suc n))) → pickPetal s (inr (s , w)) ≡ w
       lem1 s w with (fst s ≟ᵗ fst s)
-      ... | lt x = ⊥.rec (¬m<ᵗm x)
+      ... | lt x = ⊥.rec (<ᵗ-irrefl x)
       ... | eq x = refl
-      ... | gt x = ⊥.rec (¬m<ᵗm x)
+      ... | gt x = ⊥.rec (<ᵗ-irrefl x)
 
       ϕ = compGroupHom (GroupIso→GroupHom (πₙ⋁Sⁿ≅ℤ[] n m)) (bouquetDegree (fst α))
       ψ = compGroupHom (π'∘∙Hom (suc n) α) ((GroupIso→GroupHom (πₙ⋁Sⁿ≅ℤ[] n k)))

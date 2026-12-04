@@ -71,7 +71,7 @@ open SetPackage using (structure; ∈-rep; unpack; repack)
 
 module EmptySet where
   EmptyStructure : SetStructure ℓ
-  SetStructure.X EmptyStructure = Lift E.⊥
+  SetStructure.X EmptyStructure = E.⊥*
   SetStructure.ix EmptyStructure ()
 
   EmptyPackage : SetPackage ℓ ℓ-zero
@@ -114,7 +114,7 @@ open UnionSet renaming (UNION to infixr 9 ⋃_) using (union-ax) public
 
 module PairingSet (a b : V ℓ) where
   PairingStructure : SetStructure ℓ
-  SetStructure.X PairingStructure = Lift Bool
+  SetStructure.X PairingStructure = Bool*
   SetStructure.ix PairingStructure (lift false) = a
   SetStructure.ix PairingStructure (lift true) = b
 
@@ -135,12 +135,12 @@ module PairingSet (a b : V ℓ) where
   pairing-ax = classification where
     open SetPackage PairingPackage using (classification)
 -- pairing TODO: notation?
-open PairingSet renaming (PAIR to infix 12 ⁅_,_⁆) using (pairing-ax) public
+open PairingSet renaming (PAIR to ⁅_,_⁆) using (pairing-ax) public
 
 module SingletonSet (a : V ℓ) where
   SingletonStructure : SetStructure ℓ
-  SetStructure.X SingletonStructure = Lift Unit
-  SetStructure.ix SingletonStructure (lift tt) = a
+  SetStructure.X SingletonStructure = Unit*
+  SetStructure.ix SingletonStructure tt* = a
 
   SingletonPackage : SetPackage _ (ℓ-suc ℓ)
   structure SingletonPackage = SingletonStructure
@@ -150,7 +150,7 @@ module SingletonSet (a : V ℓ) where
 
   SINGL : V ℓ
   SINGL = SetStructure.resSet SingletonStructure
-open SingletonSet renaming (SINGL to infix 10 ⁅_⁆s) public
+open SingletonSet renaming (SINGL to ⁅_⁆s) public
 
 -- small unions
 _∪_ : (a b : V ℓ) → V ℓ
@@ -165,7 +165,7 @@ module InfinitySet {ℓ} where
   # suc n = sucV (# n)
 
   ωStructure : SetStructure ℓ
-  SetStructure.X ωStructure = Lift ℕ
+  SetStructure.X ωStructure = Lift ℓ ℕ
   SetStructure.ix ωStructure = #_ ∘ lower
 
   ω : V ℓ
@@ -220,7 +220,7 @@ module ReplacementSet (r : V ℓ → V ℓ) (a : V ℓ) where
   replacement-ax : ⟨ ∀[ y ] (y ∈ₛ REPLACED ⇔ (∃[ z ] (z ∈ₛ a) ⊓ (y ≡ₕ r z))) ⟩
   replacement-ax y = classification y where
     open SetPackage ReplacementPackage using (classification)
-open ReplacementSet renaming (REPLACED to infix 12 ⁅_∣_⁆) using (replacement-ax) public
+open ReplacementSet renaming (REPLACED to ⁅_∣_⁆) using (replacement-ax) public
 
 module SeparationSet (a : V ℓ) (ϕ : V ℓ → hProp ℓ) where
   SeparationStructure : SetStructure ℓ
@@ -241,7 +241,7 @@ module SeparationSet (a : V ℓ) (ϕ : V ℓ → hProp ℓ) where
   separation-ax : ⟨ ∀[ y ] (y ∈ₛ SEPAREE ⇔ (y ∈ₛ a) ⊓ ϕ y) ⟩
   separation-ax y = classification y .fst , classification y .snd where
     open SetPackage SeparationPackage using (classification)
-open SeparationSet renaming (SEPAREE to infix 12 ⁅_∶_⁆) using (separation-ax) public
+open SeparationSet renaming (SEPAREE to ⁅_∶_⁆) using (separation-ax) public
 
 module Examples where
   open InfinitySet

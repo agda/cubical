@@ -21,7 +21,8 @@ open import Cubical.Data.NatMinusOne
 open import Cubical.Data.Nat.Order
 open import Cubical.Data.Bool
 open import Cubical.Data.Sum as ⊎
-open import Cubical.Data.Fin.Inductive
+open import Cubical.Data.Fin
+open import Cubical.Data.Fin.Properties
 open import Cubical.Data.Sigma
 open import Cubical.Data.Sequence
 open import Cubical.Data.FinSequence
@@ -191,12 +192,12 @@ module CWPushout (ℓ : Level) (Bʷ Cʷ Dʷ : CWskel ℓ)
     → pushoutIso₀-inv (pushoutIso₀-fun x) ≡ x
   pushoutIso₀-leftInv (inl x) =
     (λ i → pushoutIso₀-helper
-             (Iso.leftInv (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero})
+             (Iso.ret (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero})
                (inl (CW₁-discrete C .fst x)) i))
     ∙ λ i → inl (retEq (CW₁-discrete C) x i)
   pushoutIso₀-leftInv (inr x) =
     (λ i → pushoutIso₀-helper
-             (Iso.leftInv (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero})
+             (Iso.ret (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero})
                (inr (CW₁-discrete D .fst x)) i))
     ∙ λ i → inr (retEq (CW₁-discrete D) x i)
   pushoutIso₀-leftInv (push a i) with (B .snd .snd .snd .fst a)
@@ -219,7 +220,7 @@ module CWPushout (ℓ : Level) (Bʷ Cʷ Dʷ : CWskel ℓ)
   pushoutIso₀-rightInv (inr x) =
       pushoutIso₀-helper₁
         (Iso.inv (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero}) x)
-    ∙ λ i → inr (Iso.rightInv (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero}) x i)
+    ∙ λ i → inr (Iso.sec (Iso-Fin⊎Fin-Fin+ {card C zero} {card D zero}) x i)
 
   pushoutIso₀ : Iso (pushoutA (suc zero)) (Pushout pushoutMap₀ fst)
   pushoutIso₀ =
@@ -322,8 +323,8 @@ module CWPushout (ℓ : Level) (Bʷ Cʷ Dʷ : CWskel ℓ)
   IsoModifiedPushout : (n : ℕ) → Iso (pushoutA (suc (suc n))) (modifiedPushout n)
   Iso.fun (IsoModifiedPushout n) = Pushout→modifiedPushout n
   Iso.inv (IsoModifiedPushout n) = modifiedPushout→Pushout n
-  Iso.rightInv (IsoModifiedPushout n) = modP→Pushout→modP n
-  Iso.leftInv (IsoModifiedPushout n) = Pushout→modP→Pushout n
+  Iso.sec (IsoModifiedPushout n) = modP→Pushout→modP n
+  Iso.ret (IsoModifiedPushout n) = Pushout→modP→Pushout n
 
   pushoutIsoₛ-filler0 : (n : ℕ) (b : A B n) (x : S⁻ n) → I → I → pushoutA (suc n)
   pushoutIsoₛ-filler0 n b x i j =
@@ -544,8 +545,8 @@ module CWPushout (ℓ : Level) (Bʷ Cʷ Dʷ : CWskel ℓ)
   pushoutIsoₛ : (n : ℕ) → Iso (modifiedPushout n) (Pushout (pushoutMapₛ n) fst)
   Iso.fun (pushoutIsoₛ n) = pushoutIsoₛ-fun n
   Iso.inv (pushoutIsoₛ n) = pushoutIsoₛ-inv n
-  Iso.rightInv (pushoutIsoₛ n) = pushoutIsoₛ-rightInv n
-  Iso.leftInv (pushoutIsoₛ n) = pushoutIsoₛ-leftInv n
+  Iso.sec (pushoutIsoₛ n) = pushoutIsoₛ-rightInv n
+  Iso.ret (pushoutIsoₛ n) = pushoutIsoₛ-leftInv n
 
   pushoutIsoₜ : (n : ℕ) → Iso (pushoutA (suc n)) (Pushout (pushoutMap n) fst)
   pushoutIsoₜ zero = pushoutIso₀
@@ -756,8 +757,11 @@ module _ {ℓ ℓ' : Level} (P : Type ℓ → Type ℓ') (P1 : P Unit*) (P0 : P 
          (Ppush : (A B C : Type ℓ) (f : A → B) (g : A → C)
                 → P A → P B → P C → P (Pushout f g)) where
   private
-   PFin1 : P (Lift (Fin 1))
-   PFin1 = subst P (cong Lift (isoToPath Iso-Unit-Fin1)) P1
+   L : Type → Type ℓ
+   L = Lift ℓ
+
+   PFin1 : P (L (Fin 1))
+   PFin1 = subst P (cong L (isoToPath Iso-Unit-Fin1)) P1
 
    P⊎ : {B C : Type ℓ} → P B → P C → P (B ⊎ C)
    P⊎ {B = B} {C} pB pC =
@@ -767,35 +771,35 @@ module _ {ℓ ℓ' : Level} (P : Type ℓ → Type ℓ') (P1 : P Unit*) (P0 : P 
          PushoutEmptyDomainIso))
              (Ppush ⊥* B C (λ ()) (λ ()) P0 pB pC)
 
-   PFin : (n : ℕ) → P (Lift (Fin n))
+   PFin : (n : ℕ) → P (Lift _ (Fin n))
    PFin zero =
      subst P
-       (cong Lift
+       (cong L
          (ua (propBiimpl→Equiv isProp⊥
               (λ x → ⊥.rec (¬Fin0 x)) (λ()) ¬Fin0)))
        P0
    PFin (suc n) =
-     subst P (cong Lift (sym (isoToPath Iso-Fin-Unit⊎Fin)))
+     subst P (cong (Lift _) (sym (isoToPath Iso-Fin-Unit⊎Fin)))
        (subst P (isoToPath (Lift⊎Iso ℓ))
          (P⊎ P1 (PFin n)))
 
-   PS : (n : ℕ) → P (Lift (S⁻ n))
+   PS : (n : ℕ) → P (L (S⁻ n))
    PS zero = P0
-   PS (suc zero) = subst P (cong Lift (isoToPath (invIso Iso-Bool-Fin2))) (PFin 2)
+   PS (suc zero) = subst P (cong L (isoToPath (invIso Iso-Bool-Fin2))) (PFin 2)
    PS (suc (suc n)) =
      subst P
-       (cong Lift (isoToPath (compIso PushoutSuspIsoSusp (invIso (IsoSucSphereSusp n)))))
+       (cong L (isoToPath (compIso PushoutSuspIsoSusp (invIso (IsoSucSphereSusp n)))))
        (subst P (isoToPath (LiftPushoutIso ℓ))
-         (Ppush (Lift (S₊ n)) Unit* Unit* (λ _ → tt*) (λ _ → tt*)
+         (Ppush (L (S₊ n)) Unit* Unit* (λ _ → tt*) (λ _ → tt*)
            (PS (suc n)) P1 P1))
 
-   PFin×S : (n m : ℕ) → P (Lift (Fin n × S⁻ m))
+   PFin×S : (n m : ℕ) → P (L (Fin n × S⁻ m))
    PFin×S zero m =
-     subst P (ua (compEquiv (uninhabEquiv (λ()) λ()) LiftEquiv)) P0
+     subst P (ua (uninhabEquiv lower λ ())) P0
    PFin×S (suc n) m = subst P (isoToPath is) (P⊎ (PS m) (PFin×S n m))
      where
-     is : Iso (Lift (S⁻ m) ⊎ Lift (Fin n × S⁻ m))
-               (Lift (Fin (suc n) × S⁻ m))
+     is : Iso (L (S⁻ m) ⊎ L (Fin n × S⁻ m))
+               (L (Fin (suc n) × S⁻ m))
      is =
        compIso (Lift⊎Iso ℓ)
         (compIso (invIso LiftIso)

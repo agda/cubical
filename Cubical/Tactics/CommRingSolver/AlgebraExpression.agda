@@ -14,7 +14,7 @@ private
     ℓ ℓ' : Level
 
 infixl 6 _+'_
-infixl 7 -'_
+infixr 7 -'_
 infixl 8 _·'_
 
 -- Expression in an R-Algebra A with n variables

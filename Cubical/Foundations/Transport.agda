@@ -17,11 +17,11 @@ open import Cubical.Foundations.Function using (_∘_)
 -- explicitly tell Agda that the type is constant (like in CHM)
 transpFill : ∀ {ℓ} {A : Type ℓ}
              (φ : I)
-             (A : (i : I) → Type ℓ [ φ ↦ (λ _ → A) ])
-             (u0 : outS (A i0))
+             (Â : (i : I) → Type ℓ [ φ ↦ (λ _ → A) ])
+             (u0 : outS (Â i0))
            → --------------------------------------
-             PathP (λ i → outS (A i)) u0 (transp (λ i → outS (A i)) φ u0)
-transpFill φ A u0 i = transp (λ j → outS (A (i ∧ j))) (~ i ∨ φ) u0
+             PathP (λ i → outS (Â i)) u0 (transp (λ i → outS (Â i)) φ u0)
+transpFill φ Â u0 i = transp (λ j → outS (Â (i ∧ j))) (~ i ∨ φ) u0
 
 transport⁻ : ∀ {ℓ} {A B : Type ℓ} → A ≡ B → B → A
 transport⁻ p = transport (λ i → p (~ i))
@@ -91,8 +91,8 @@ uaTransportη = uaη
 pathToIso : ∀ {ℓ} {A B : Type ℓ} → A ≡ B → Iso A B
 Iso.fun (pathToIso x) = transport x
 Iso.inv (pathToIso x) = transport⁻ x
-Iso.rightInv (pathToIso x) = transportTransport⁻ x
-Iso.leftInv (pathToIso x) = transport⁻Transport x
+Iso.sec (pathToIso x) = transportTransport⁻ x
+Iso.ret (pathToIso x) = transport⁻Transport x
 
 substIso : ∀ {ℓ ℓ'} {A : Type ℓ} (B : A → Type ℓ') {x y : A} (p : x ≡ y) → Iso (B x) (B y)
 substIso B p = pathToIso (cong B p)
@@ -222,3 +222,17 @@ transport-filler-ua {A = A} {B = B} (e , _) a j i =
  in glue (λ { (i = i0) → a ; (i = i1) → tr j })
       (hcomp (λ k → λ { (i = i0) → b ; (i = i1) → tr (j ∧ k) ; (j = i1) → tr (~ i ∨ k)  })
       (hcomp (λ k → λ { (i = i0) → tr (j ∨ k) ; (i = i1) → z ; (j = i1) → z }) z))
+
+transport→≡∘ : {ℓ ℓ' : Level} {A B : Type ℓ} {C : Type ℓ'}
+                (f : A → C) (g : B → C) (p : A ≡ B) →
+                (transport (λ i → p i → C) f ≡ g) ≡ (f ≡ g ∘ (transport p))
+transport→≡∘ {C = C} f g p = q ∙∙ r ∙∙ s
+    where
+        q : (transport (λ i → p i → C) f ≡ g) ≡ (transport (λ i → p i → C) f ≡ g ∘ (transport refl))
+        q = cong (λ t → (transport (λ i → p i → C) f ≡ g ∘ t)) (funExt (λ x → sym (transportRefl x)))
+
+        r : (transport (λ i → p i → C) f ≡ g ∘ (transport refl)) ≡ (transport refl f ≡ g ∘ (transport p))
+        r i = transport (λ j → p (j ∧ (~ i)) → C) f ≡ g ∘ (transport λ j → p (j ∨ ~ i))
+
+        s : (transport refl f ≡ g ∘ (transport p)) ≡ (f ≡ g ∘ (transport p))
+        s = cong (λ t → t ≡ g ∘ transport p) (transportRefl f)

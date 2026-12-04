@@ -6,7 +6,10 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Univalence
+open import Cubical.Foundations.Transport
+open import Cubical.Relation.Nullary
 
+open import Cubical.Data.Empty renaming (elim to ⊥-elim; elim* to ⊥*-elim)
 open import Cubical.Data.Nat
 open import Cubical.Data.Unit.Base
 open import Cubical.Data.Prod.Base
@@ -49,8 +52,8 @@ module _ (A : Unit → Type ℓ) where
   ΠUnitIso : Iso ((x : Unit) → A x) (A tt)
   fun ΠUnitIso f = f tt
   inv ΠUnitIso a tt = a
-  rightInv ΠUnitIso a = refl
-  leftInv ΠUnitIso f = refl
+  sec ΠUnitIso a = refl
+  ret ΠUnitIso f = refl
 
   ΠUnit : ((x : Unit) → A x) ≃ A tt
   ΠUnit = isoToEquiv ΠUnitIso
@@ -62,8 +65,8 @@ module _ (A : Unit* {ℓ} → Type ℓ') where
   ΠUnit*Iso : Iso ((x : Unit*) → A x) (A tt*)
   fun ΠUnit*Iso f = f tt*
   inv ΠUnit*Iso a tt* = a
-  rightInv ΠUnit*Iso a = refl
-  leftInv ΠUnit*Iso f = refl
+  sec ΠUnit*Iso a = refl
+  ret ΠUnit*Iso f = refl
 
   ΠUnit* : ((x : Unit*) → A x) ≃ A tt*
   ΠUnit* = isoToEquiv ΠUnit*Iso
@@ -71,14 +74,14 @@ module _ (A : Unit* {ℓ} → Type ℓ') where
 fiberUnitIso : {A : Type ℓ} → Iso (fiber (λ (a : A) → tt) tt) A
 fun fiberUnitIso = fst
 inv fiberUnitIso a = a , refl
-rightInv fiberUnitIso _ = refl
-leftInv fiberUnitIso _ = refl
+sec fiberUnitIso _ = refl
+ret fiberUnitIso _ = refl
 
 isContr→Iso2 : {A : Type ℓ} {B : Type ℓ'} → isContr A → Iso (A → B) B
 fun (isContr→Iso2 iscontr) f = f (fst iscontr)
 inv (isContr→Iso2 iscontr) b _ = b
-rightInv (isContr→Iso2 iscontr) _ = refl
-leftInv (isContr→Iso2 iscontr) f = funExt λ x → cong f (snd iscontr x)
+sec (isContr→Iso2 iscontr) _ = refl
+ret (isContr→Iso2 iscontr) f = funExt λ x → cong f (snd iscontr x)
 
 diagonal-unit : Unit ≡ Unit × Unit
 diagonal-unit = isoToPath (iso (λ x → tt , tt) (λ x → tt) (λ {(tt , tt) i → tt , tt}) λ {tt i → tt})
@@ -134,3 +137,15 @@ JPointedProp {ℓ' = ℓ'} {B = B} ind A a isPr =
 
   coh : PathP (λ i → (P (~ i) .fst)) tt* a
   coh = toPathP refl
+
+⊥≢Unit : ¬ ⊥ ≡ Unit
+⊥≢Unit ⊥≡Unit = ⊥-elim {A = λ _ → ⊥} (transport⁻ ⊥≡Unit tt)
+
+⊥*≢Unit* : ¬ (⊥* {ℓ} :> Type ℓ) ≡ (Unit* {ℓ} :> Type ℓ)
+⊥*≢Unit* ⊥≡Unit = ⊥*-elim {A = λ _ → ⊥} (transport⁻ ⊥≡Unit (lift tt))
+
+Unit≢⊥ : ¬ Unit ≡ ⊥
+Unit≢⊥ Unit≡⊥ = ⊥-elim {A = λ _ → ⊥} (transport Unit≡⊥ tt)
+
+Unit*≢⊥* : ¬ (Unit* {ℓ} :> Type ℓ) ≡ (⊥* {ℓ} :> Type ℓ)
+Unit*≢⊥* Unit≡⊥ = ⊥*-elim {A = λ _ → ⊥} (transport Unit≡⊥ (lift tt))

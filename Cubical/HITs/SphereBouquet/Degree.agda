@@ -12,7 +12,7 @@ open import Cubical.Foundations.Function
 
 open import Cubical.Data.Bool
 open import Cubical.Data.Nat renaming (_+_ to _+ℕ_)
-open import Cubical.Data.Fin.Inductive
+open import Cubical.Data.Fin
 open import Cubical.Data.Sigma
 open import Cubical.Data.Int renaming (_·_ to _·ℤ_ ; -_ to -ℤ_)
 open import Cubical.Data.Empty as ⊥
@@ -158,21 +158,21 @@ bouquetDegreeId {n = n} {m = m} =
     lem : (x₁ : S₊ n) → pickPetal y (inr (x , x₁)) ≡ ptSn n
     lem x₁ with (fst y ≟ᵗ fst x)
     ... | lt x = refl
-    ... | eq q = ⊥.rec (¬m<ᵗm (subst (fst x <ᵗ_) q p))
+    ... | eq q = ⊥.rec (<ᵗ-irrefl (subst (fst x <ᵗ_) q p))
     ... | gt x = refl
   ... | eq p = cong (degree n) (funExt lem) ∙ degreeIdfun n
     where
     lem : (x₁ : S₊ n) → pickPetal y (inr (x , x₁)) ≡ x₁
     lem x₁ with (fst y ≟ᵗ fst x)
-    ... | lt q = ⊥.rec (¬m<ᵗm (subst (fst y <ᵗ_) p q))
+    ... | lt q = ⊥.rec (<ᵗ-irrefl (subst (fst y <ᵗ_) p q))
     ... | eq x = refl
-    ... | gt q = ⊥.rec (¬m<ᵗm (subst (_<ᵗ fst y) p q))
+    ... | gt q = ⊥.rec (<ᵗ-irrefl (subst (_<ᵗ fst y) p q))
   ... | gt p = cong (degree n) (funExt lem) ∙ degree-const n
       where
     lem : (x₁ : S₊ n) → pickPetal y (inr (x , x₁)) ≡ ptSn n
     lem x₁ with (fst y ≟ᵗ fst x)
     ... | lt x = refl
-    ... | eq q = ⊥.rec (¬m<ᵗm (subst (_<ᵗ fst x) q p))
+    ... | eq q = ⊥.rec (<ᵗ-irrefl (subst (_<ᵗ fst x) q p))
     ... | gt x = refl
 
 bouquetDegreeConst : (n a b : ℕ)
@@ -327,7 +327,7 @@ bouquetDegreeSusp {n = suc n} {m = m} {k = k} f =
                      (sym (rUnit refl)) ∙ ΩKn+1→Kn-refl (suc n))
       ... | eq x = sym (cong (ΩKn+1→Kn (suc n))
                          (cong (cong ∣_∣ₕ) (sym (rUnit (σSn (suc n) y))))
-                 ∙ Iso.leftInv (Iso-Kn-ΩKn+1 (suc n)) ∣ y ∣)
+                 ∙ Iso.ret (Iso-Kn-ΩKn+1 (suc n)) ∣ y ∣)
       ... | gt x = sym (cong (ΩKn+1→Kn (suc n)) (sym (rUnit refl))
                       ∙ ΩKn+1→Kn-refl (suc n))
 
@@ -345,7 +345,7 @@ bouquetDegreeSusp {n = suc n} {m = m} {k = k} f =
                          (merid (pickPetal b (f (inr (z , a)))))
                          (sym (merid (ptSn (suc n)))) (~ r) i ∣ₕ
          ; (j = i1) → (cong (Kn→ΩKn+1 (suc n)) (f₁≡f₂ b (f (inr (z , a))))
-                     ∙ Iso.rightInv (Iso-Kn-ΩKn+1 (suc n))
+                     ∙ Iso.sec (Iso-Kn-ΩKn+1 (suc n))
                         (λ i → ∣ pickPetal b (bouquetSusp→ f
                                   (inr (z , merid a i))) ∣)) r i})
           (Kn→ΩKn+1 (suc n) ∣ pickPetal b (f (inr (z , a))) ∣ i)
@@ -413,9 +413,9 @@ bouquetDegreeComp∙Suc {n} {m} {k} {l} f g =
       id₁ : (x : Fin (suc m)) (y : _)
         → fst F (inr (x , pickPetal x (inr (x , y)))) ≡ fst F (inr (x , y))
       id₁ (x , p) y with (x ≟ᵗ x)
-      ... | lt x₁ = ⊥.rec (¬m<ᵗm x₁)
+      ... | lt x₁ = ⊥.rec (<ᵗ-irrefl x₁)
       ... | eq x₁ = refl
-      ... | gt x₁ = ⊥.rec (¬m<ᵗm x₁)
+      ... | gt x₁ = ⊥.rec (<ᵗ-irrefl x₁)
 
       id₂ : (x : _) (x' : Fin (suc m)) (y : _) (q : ¬ x' ≡ x)
          → ∣ fst F (inr (x' , pickPetal x' (inr (x , y)))) ∣ₕ ≡ 0ₖ (suc n)

@@ -34,8 +34,8 @@ open import Cubical.Foundations.Univalence
 open import Cubical.Data.Nat renaming (_+_ to _+ℕ_)
 open import Cubical.Data.Nat.Order
 open import Cubical.Data.Nat.Order.Inductive
-open import Cubical.Data.Fin.Inductive.Base
-open import Cubical.Data.Fin.Inductive.Properties as Ind
+open import Cubical.Data.Fin.Base
+open import Cubical.Data.Fin.Properties
 open import Cubical.Data.Sigma
 open import Cubical.Data.Sequence
 open import Cubical.Data.Unit
@@ -48,7 +48,7 @@ open import Cubical.HITs.Pushout
 open import Cubical.HITs.Susp
 open import Cubical.HITs.SequentialColimit
 open import Cubical.HITs.SphereBouquet
-open import Cubical.HITs.PropositionalTruncation as PT
+open import Cubical.HITs.PropositionalTruncation as PT hiding (elimFin)
 open import Cubical.HITs.Truncation as TR
 open import Cubical.HITs.Wedge
 
@@ -146,7 +146,7 @@ private
     with (dis (t fzero true) (t fzero false))
        | (allConst? {n = n} dis λ x p → t (fsuc x) p)
   ... | yes p | inl x =
-    inl (Ind.elimFin-alt (funExt
+    inl (elimFin-alt (funExt
           (λ { false → sym p ; true → refl})) x)
   ... | yes p | inr x = inr (_ , (snd x))
   ... | no ¬p | q = inr (_ , ¬p)
@@ -155,7 +155,7 @@ private
 isSurj-α₀ : (n m : ℕ) (f : Fin n × S₊ 0 → Fin (suc (suc m)))
   → isConnected 2 (Pushout f fst)
   → (y : _) → Σ[ x ∈ _ ] f x ≡ y
-isSurj-α₀ n m f c y with (inhabitedFibres?-Fin×S⁰ DiscreteFin n f y)
+isSurj-α₀ n m f c y with (inhabitedFibres?-Fin×S⁰ discreteFin n f y)
 ... | inl x = x
 isSurj-α₀ n m f c x₀ | inr q = ⊥.rec nope
   where
@@ -189,7 +189,7 @@ isSurj-α₀ n m f c x₀ | inr q = ⊥.rec nope
 notAllLoops-α₀ : (n m : ℕ) (f : Fin n × S₊ 0 → Fin (suc (suc m)))
   → isConnected 2 (Pushout f fst)
   → Σ[ x ∈ Fin n ] (¬ f (x , true) ≡ f (x , false))
-notAllLoops-α₀ n m f c with (allConst? DiscreteFin (λ x y → f (x , y)))
+notAllLoops-α₀ n m f c with (allConst? discreteFin (λ x y → f (x , y)))
 ... | inr x = x
 notAllLoops-α₀ n m f c | inl q =
   ⊥.rec (TR.rec isProp⊥ (λ p → subst T p tt)
@@ -198,7 +198,7 @@ notAllLoops-α₀ n m f c | inl q =
                ∣ inl flast ∣ ∣ inl fzero ∣)))
   where
   inrT : Fin n → Type
-  inrT x with (DiscreteFin (f (x , true)) fzero)
+  inrT x with (discreteFin (f (x , true)) fzero)
   ... | yes p = ⊥
   ... | no ¬p = Unit
 
@@ -207,7 +207,7 @@ notAllLoops-α₀ n m f c | inl q =
   inlT (suc x , p) = Unit
 
   inlrT-pre : (a : _) → inlT (f (a , true)) ≡ inrT a
-  inlrT-pre a with ((DiscreteFin (f (a , true)) fzero))
+  inlrT-pre a with ((discreteFin (f (a , true)) fzero))
   ... | yes p = cong inlT p
   inlrT-pre s | no ¬p with (f (s , true))
   ... | zero , tt = ⊥.rec (¬p refl)
@@ -364,8 +364,8 @@ module shrinkPushoutLemma (A : Type ℓ) (B : Type ℓ')
   Iso-PushoutF-Pushout-g∘f : Iso (Pushout F fst) (Pushout (g ∘ f) fst)
   Iso.fun Iso-PushoutF-Pushout-g∘f = PushoutF→Pushout-g∘f
   Iso.inv Iso-PushoutF-Pushout-g∘f = Pushout-g∘f-fst→Unit⊎A
-  Iso.rightInv Iso-PushoutF-Pushout-g∘f = PushoutF→Pushout-g∘f→PushoutF
-  Iso.leftInv Iso-PushoutF-Pushout-g∘f = Pushout-g∘f→PushoutF→Pushout-g∘f
+  Iso.sec Iso-PushoutF-Pushout-g∘f = PushoutF→Pushout-g∘f→PushoutF
+  Iso.ret Iso-PushoutF-Pushout-g∘f = Pushout-g∘f→PushoutF→Pushout-g∘f
 
 
 module CWLemmas-0Connected where
@@ -395,13 +395,13 @@ module CWLemmas-0Connected where
 
     help : (y : Unit ⊎ Fin (suc n)) (x : Bool)
       → Unit⊎Fin→Fin
-          (F (λ x₁ → Ind.elimFin (inl tt) inr (f (injectSuc (fst x₁) , snd x₁)))
+          (F (λ x₁ → elimFin (inl tt) inr (f (injectSuc (fst x₁) , snd x₁)))
           (f (flast , true) .fst , q) (y , x))
        ≡ f (Unit⊎Fin→Fin y , x)
     help (inl a) false = sym p
     help (inl b) true = Σ≡Prop (λ _ → isProp<ᵗ) refl
-    help (inr a) false = Iso.leftInv Iso-Fin-Unit⊎Fin _
-    help (inr a) true = Iso.leftInv Iso-Fin-Unit⊎Fin _
+    help (inr a) false = Iso.ret Iso-Fin-Unit⊎Fin _
+    help (inr a) true = Iso.ret Iso-Fin-Unit⊎Fin _
 
   -- If the domain of f is instead Fin 1 × S⁰, this must also be the
   -- codomain of f.
@@ -442,8 +442,8 @@ module CWLemmas-0Connected where
     mainIso : Iso (Fin 1 × S₊ 0) (Fin (suc (suc m)))
     Iso.fun mainIso = f
     Iso.inv mainIso x = isSurj-α₀ (suc zero) m f c x .fst
-    Iso.rightInv mainIso x = isSurj-α₀ 1 m f c x .snd
-    Iso.leftInv mainIso ((zero , tt) , x) =
+    Iso.sec mainIso x = isSurj-α₀ 1 m f c x .snd
+    Iso.ret mainIso ((zero , tt) , x) =
      (f-inj _ _ (isSurj-α₀ 1 m f c (f (fzero , x)) .snd))
 
   -- Strengthening of shrinkImageAttachingMapLem for domain of f of
@@ -506,9 +506,9 @@ module CWLemmas-0Connected where
 
     ¬f'≡flast : ¬ (f' (flast , true) ≡ flast)
     ¬f'≡flast p = xpath (cong f (ΣPathP (sym (swapFinβₗ flast x₀) , refl))
-                  ∙ sym (Iso.rightInv FinIso2 _)
+                  ∙ sym (Iso.sec FinIso2 _)
                   ∙ cong (Iso.inv FinIso2) (p ∙ sym f'≡flast)
-                  ∙ Iso.rightInv FinIso2 _
+                  ∙ Iso.sec FinIso2 _
                   ∙ cong f (ΣPathP (swapFinβₗ flast x₀ , refl)))
 
     f'-bound : fst (f' (flast , true)) <ᵗ suc m
@@ -522,7 +522,7 @@ module CWLemmas-0Connected where
       (isoToEquiv FinIso2)
       (isoToEquiv (swapFinIso flast x₀))
       (funExt (λ x → cong (FinIso2 .Iso.fun ∘ f)
-                      (sym (Iso.rightInv Fin×S⁰-swapIso x))))
+                      (sym (Iso.sec Fin×S⁰-swapIso x))))
       refl
 
   -- the main lemma: a pushout of f : Fin n × S⁰ → Fin m is equivalent
@@ -583,38 +583,27 @@ module _ (A : ℕ → Type ℓ) (sk+c : yieldsCombinatorialConnectedCWskel A 0) 
   collapse₁card (suc (suc x)) = AC.card (suc (suc x))
 
   collapse₁CWskel : ℕ → Type _
-  collapse₁CWskel zero = Lift ⊥
-  collapse₁CWskel (suc zero) = Lift (Fin 1)
+  collapse₁CWskel zero = ⊥*
+  collapse₁CWskel (suc zero) = Unit*
   collapse₁CWskel (suc (suc n)) = A (suc (suc n))
 
   collapse₁α : (n : ℕ)
     → Fin (collapse₁card n) × S⁻ n → collapse₁CWskel n
-  collapse₁α (suc zero) (x , p) = lift fzero
+  collapse₁α (suc zero) (x , p) = tt*
   collapse₁α (suc (suc n)) = AC.α (2 +ℕ n)
 
   connectedCWskel→ : yieldsConnectedCWskel collapse₁CWskel 0
-  fst (fst connectedCWskel→) = collapse₁card
-  fst (snd (fst connectedCWskel→)) = collapse₁α
-  fst (snd (snd (fst connectedCWskel→))) = λ()
-  snd (snd (snd (fst connectedCWskel→))) zero =
-    isContr→Equiv (isOfHLevelLift 0 (inhProp→isContr fzero isPropFin1))
-                       ((inr fzero)
-                 , (λ { (inr x) j → inr (isPropFin1 fzero x j) }))
-  snd (snd (snd (fst connectedCWskel→))) (suc zero) =
-    compEquiv (invEquiv (isoToEquiv e₁))
-      (compEquiv (isoToEquiv (snd liftStr))
-      (isoToEquiv (pushoutIso _ _ _ _
-        (idEquiv _) LiftEquiv (idEquiv _)
-        (funExt cohₗ) (funExt cohᵣ))))
-    where
-    -- Agda complains if these proofs are inlined...
-    cohₗ : (x : _) → collapse₁α 1 x ≡ collapse₁α 1 x
-    cohₗ (x , p) = refl
-
-    cohᵣ : (x : Fin (fst liftStr) × Bool) → fst x ≡ fst x
-    cohᵣ x = refl
-  snd (snd (snd (fst connectedCWskel→))) (suc (suc n)) = AC.e (suc (suc n))
-  snd connectedCWskel→ = refl , (λ _ → λ ())
+  connectedCWskel→ .fst .fst = collapse₁card
+  connectedCWskel→ .fst .snd .fst = collapse₁α
+  connectedCWskel→ .fst .snd .snd .fst ()
+  connectedCWskel→ .fst .snd .snd .snd zero = isContr→Equiv isContrUnit* (inr fzero , λ { (inr x) → cong inr (isPropFin1 fzero x) })
+  connectedCWskel→ .fst .snd .snd .snd (suc zero) = isoToEquiv $
+    A 2                                                Iso⟨ invIso e₁ ⟩
+    Pushout (CW₁-discrete (A , sk) .fst ∘ AC.α 1) fst  Iso⟨ liftStr .snd ⟩
+    Pushout (λ _ → fzero) fst                          Iso⟨ pushoutIso _ _ _ _ (idEquiv _) (isContr→≃Unit* isContrFin1) (idEquiv _) refl refl ⟩
+    Pushout (collapse₁α 1) fst                        ∎Iso
+  connectedCWskel→ .fst .snd .snd .snd (suc (suc n)) = AC.e (suc (suc n))
+  connectedCWskel→ .snd = refl , λ _ ()
 
   collapse₁Equiv : (n : ℕ)
     → realise (_ , sk) ≃ realise (_ , connectedCWskel→ .fst)
@@ -643,7 +632,7 @@ isConnectedCW→Contr (suc n) sk (zero , p) =
 isConnectedCW→Contr (suc n) sk (suc x , p)
   with (isConnectedCW→Contr n
         (fst sk , (snd sk .fst) , ((snd sk .snd .fst)
-                , (λ p w → snd sk .snd .snd p (<ᵗ-trans w <ᵗsucm))))
+                , (λ p w → snd sk .snd .snd p (<ᵗ-trans w <ᵗsuc))))
                              (x , p))
 ... | ind = subst isContr
                (ua (invEquiv (sk .snd .fst .snd .snd .snd (suc x))))
@@ -702,21 +691,21 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
       isConnectedC4+n : isConnected 3+n C4+n
       isConnectedC4+n = isConnectedCW→isConnectedSkel
                  (_ , ind .fst .snd .fst) 4+n
-                   (3+n , <ᵗ-trans <ᵗsucm <ᵗsucm)
+                   (3+n , <ᵗ-trans <ᵗsuc <ᵗsuc)
                    (subst (isConnected 3+n) (ua (invEquiv (ind .snd)))
                    cA)
 
       isConnected3+n : isConnected 2+n C3+n
       isConnected3+n = isConnectedCW→isConnectedSkel
                  (_ , ind .fst .snd .fst) 3+n
-                   (2+n , <ᵗ-trans <ᵗsucm <ᵗsucm)
+                   (2+n , <ᵗ-trans <ᵗsuc <ᵗsuc)
                    (subst (isConnected 2+n) (ua (invEquiv (ind .snd)))
                    (isConnectedSubtr 2+n 1 cA))
 
     -- C₁₊ₙ is trivial
     Iso-C1+n-Fin1 : Iso C1+n (Fin 1)
     Iso-C1+n-Fin1 =
-      isContr→Iso (isConnectedCW→Contr n (ind .fst) (n , <ᵗsucm))
+      isContr→Iso (isConnectedCW→Contr n (ind .fst) (n , <ᵗsuc))
                    (flast , isPropFin1 _)
 
     -- C₂₊ₙ is a bouquet of spheres
@@ -1221,7 +1210,7 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
             C' zero (lt x) = ⊥*
             C' (suc m) (lt x) = Unit*
             C' m (eq x) =
-              Lift (SphereBouquet 2+n (A 2+n))
+              Lift _ (SphereBouquet 2+n (A 2+n))
             C' m (gt x) = C* m
 
             -- Basepoints (not needed, but useful)
@@ -1247,8 +1236,8 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
             C'-connected : (n₁ : ℕ) → n₁ <ᵗ suc n
               → (p : _) (q : _) → card' (suc n₁) p q ≡ 0
             C'-connected m ineq (lt x) q = refl
-            C'-connected m ineq (eq x) q = ⊥.rec (¬m<ᵗm (subst (_<ᵗ 2+n) x ineq))
-            C'-connected m ineq (gt x) q = ⊥.rec (¬m<ᵗm (<ᵗ-trans ineq x))
+            C'-connected m ineq (eq x) q = ⊥.rec (<ᵗ-irrefl (subst (_<ᵗ 2+n) x ineq))
+            C'-connected m ineq (gt x) q = ⊥.rec (<ᵗ-irrefl (<ᵗ-trans ineq x))
 
             -- Attaching maps
             α' : (m : ℕ) (p : _) (q : _) → Fin (card' m p q) × S⁻ m → C' m q
@@ -1280,10 +1269,10 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
                 → isContr (C' (suc m) q)
               C'Contr m t (lt x) = tt* , λ {tt* → refl}
               C'Contr m t (eq x) =
-                ⊥.rec (¬m<ᵗm (<ᵗ-trans (subst (_<ᵗ suc n)
-                                        (cong predℕ x) t) <ᵗsucm))
+                ⊥.rec (<ᵗ-irrefl (<ᵗ-trans (subst (_<ᵗ suc n)
+                                           (cong predℕ x) t) <ᵗsuc))
               C'Contr m t (gt x) =
-                ⊥.rec (¬m<ᵗm (<ᵗ-trans (<ᵗ-trans x t) <ᵗsucm))
+                ⊥.rec (<ᵗ-irrefl (<ᵗ-trans (<ᵗ-trans x t) <ᵗsuc))
             e' (suc m) (eq x) (lt x₁) =
               invEquiv (isoToEquiv
                 (compIso (⋁-cofib-Iso
@@ -1296,11 +1285,11 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
                             (λ i → SphereBouquet (x i) (A 2+n)))
                           LiftIso))))))
             e' (suc m) (eq x) (eq x₁) =
-              ⊥.rec (¬m<ᵗm (subst (_<ᵗ suc n)
-                      (cong (predℕ ∘ predℕ) (sym x ∙ x₁)) <ᵗsucm))
+              ⊥.rec (<ᵗ-irrefl (subst (_<ᵗ suc n)
+                      (cong (predℕ ∘ predℕ) (sym x ∙ x₁)) <ᵗsuc))
             e' (suc m) (eq x) (gt y) =
-              ⊥.rec (¬m<ᵗm (<ᵗ-trans (subst (2+n <ᵗ_)
-                                   (cong predℕ x) y) <ᵗsucm))
+              ⊥.rec (<ᵗ-irrefl (<ᵗ-trans (subst (2+n <ᵗ_)
+                                   (cong predℕ x) y) <ᵗsuc))
             e' (suc m) (gt x) (lt x₁) = ⊥.rec (¬squeeze (x , x₁))
             e' (suc m) (gt x) (eq x₁) =
               isoToEquiv (compIso (compIso
@@ -1326,8 +1315,8 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
             C'-realise : (n₁ : ℕ) (q : _)
               → Iso (C' (n₁ +ℕ 4+n) q)
                      (C* (n₁ +ℕ 4+n))
-            C'-realise m (lt x) = ⊥.rec (¬m<m (<-trans (<ᵗ→< x) (m , refl)))
-            C'-realise m (eq x) = ⊥.rec (¬m<m (m , x))
+            C'-realise m (lt x) = ⊥.rec (<-irrefl (<-trans (<ᵗ→< x) (m , refl)))
+            C'-realise m (eq x) = ⊥.rec (<-irrefl (m , x))
             C'-realise zero (gt x) = idIso
             C'-realise (suc m) (gt x) = idIso
 
@@ -1337,12 +1326,12 @@ makeConnectedCW {ℓ = ℓ} (suc n) {C = C} (cwsk , eqv) cA with
                       (Iso.fun (C'-realise n₁ q) a)
                 ≡ Iso.fun (C'-realise (suc n₁) _)
                     (invEq (e' (n₁ +ℕ 4+n) r q) (inl a))
-            C'-realise-coh m (lt x) r a = ⊥.rec (¬m<m (<-trans (<ᵗ→< x) (m , refl)))
-            C'-realise-coh m (eq x) r a = ⊥.rec (¬m<m (m , x))
+            C'-realise-coh m (lt x) r a = ⊥.rec (<-irrefl (<-trans (<ᵗ→< x) (m , refl)))
+            C'-realise-coh m (eq x) r a = ⊥.rec (<-irrefl (m , x))
             C'-realise-coh m (gt x) (lt x₁) a =
-              ⊥.rec (¬m<ᵗm (<ᵗ-trans (<ᵗ-trans x x₁) <ᵗsucm))
+              ⊥.rec (<ᵗ-irrefl (<ᵗ-trans (<ᵗ-trans x x₁) <ᵗsuc))
             C'-realise-coh m (gt x) (eq x₁) a =
-              ⊥.rec (¬m<ᵗm (<ᵗ-trans ((subst (_<ᵗ (m +ℕ 4+n)) (cong suc (sym x₁)) x)) <ᵗsucm))
+              ⊥.rec (<ᵗ-irrefl (<ᵗ-trans ((subst (_<ᵗ (m +ℕ 4+n)) (cong suc (sym x₁)) x)) <ᵗsuc))
             C'-realise-coh zero (gt x) (gt x₁) a = refl
             C'-realise-coh (suc m) (gt x) (gt x₁) a = refl
 
@@ -1364,7 +1353,7 @@ connectedCWContr : {ℓ : Level} (n m : ℕ) (l : m <ᵗ suc n) (X : Type ℓ)
   (cwX : isConnectedCW n X) → isContr (fst (fst cwX) (suc m))
 connectedCWContr n zero l X cwX =
   subst isContr
-     (cong (Lift ∘ Fin) (sym ((snd (fst cwX)) .snd .fst))
+     (cong (Lift _ ∘ Fin) (sym ((snd (fst cwX)) .snd .fst))
     ∙ sym (ua (compEquiv (CW₁-discrete (connectedCWskel→CWskel (fst cwX)))
                          LiftEquiv)))
      (isOfHLevelLift 0 (inhProp→isContr fzero isPropFin1))
@@ -1375,7 +1364,7 @@ connectedCWContr n (suc m) l X cwX =
       (¬Fin0 ∘ subst Fin cardₘ₊₁≡0)))
       (invEquiv (e (connectedCWskel→CWskel (fst cwX)) (suc m)))
       ))
-    (connectedCWContr n m (<ᵗ-trans l <ᵗsucm) X cwX)
+    (connectedCWContr n m (<ᵗ-trans l <ᵗsuc) X cwX)
   where
   cardₘ₊₁≡0 = snd (snd (snd (fst cwX))) m l
 
@@ -1388,7 +1377,7 @@ connectedCW≃SphereBouquet n X cwX =
     (compEquiv
      (pushoutEquiv _ _ _ fst
        (idEquiv _)
-       (isContr→≃Unit (connectedCWContr n n <ᵗsucm X cwX))
+       (isContr→≃Unit (connectedCWContr n n <ᵗsuc X cwX))
        (idEquiv _)
        (λ _ _ → tt)
        (λ i x → fst x))
@@ -1515,7 +1504,7 @@ module isFinitelyPresented-π'connectedCW-lemmas {ℓ : Level}
       lem : (α : FinSphereBouquetMap∙
                    (card Xˢᵏᵉˡ (suc (suc (suc n)))) (card Xˢᵏᵉˡ (suc (suc n)))
                    (suc n))
-             (e : fst X₄₊ₙ∙ ≡ Lift (cofib (fst α)))
+             (e : fst X₄₊ₙ∙ ≡ Lift _ (cofib (fst α)))
         → ∥ PathP (λ i → e (~ i)) (lift (inl tt)) x ∥₁
       lem α e = TR.rec squash₁ ∣_∣₁ (isConnectedPathP _ isConX' _ _ .fst)
 

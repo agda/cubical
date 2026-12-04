@@ -67,8 +67,8 @@ module CommAlgChar (R : CommRing ℓ) {ℓ' : Level} where
  CommRingWithHom = Σ[ A ∈ CommRing ℓ' ] CommRingHom R A
 
  toCommAlg : CommRingWithHom → CommAlgebra R ℓ'
- toCommAlg (A , φ , φIsHom) =
-  commAlgebraFromCommRing
+ toCommAlg (A , φ , φIsHom) .fst = A .fst
+ toCommAlg (A , φ , φIsHom) .snd = commAlgebraStrFromCommRing
     A
     (λ r a → (φ r) · a)
     (λ r s x → cong (_· x) (pres· r s) ∙ sym (·Assoc _ _ _))
@@ -81,7 +81,7 @@ module CommAlgChar (R : CommRing ℓ) {ℓ' : Level} where
   open IsCommRingHom φIsHom
 
  fromCommAlg : CommAlgebra R ℓ' → CommRingWithHom
- fromCommAlg A = (CommAlgebra→CommRing A) , φ , φIsHom
+ fromCommAlg A = record { fst = CommAlgebra→CommRing A ; snd = record { fst = φ ; snd = φIsHom }  }
   where
   open CommRingStr (snd R) renaming (_·_ to _·r_) hiding (·IdL)
   open CommAlgebraStr (snd A)
@@ -139,8 +139,8 @@ module CommAlgChar (R : CommRing ℓ) {ℓ' : Level} where
  CommAlgIso : Iso (CommAlgebra R ℓ') CommRingWithHom
  fun CommAlgIso = fromCommAlg
  inv CommAlgIso = toCommAlg
- rightInv CommAlgIso = CommRingWithHomRoundTrip
- leftInv CommAlgIso = CommAlgRoundTrip
+ sec CommAlgIso = CommRingWithHomRoundTrip
+ ret CommAlgIso = CommAlgRoundTrip
 
  open IsCommRingHom
 
@@ -301,8 +301,8 @@ contrCommAlgebraHom→contrCommAlgebraEquiv σ contrHom x y = σEquiv ,
   σIso : Iso ⟨ σ x ⟩ ⟨ σ y ⟩
   fun σIso = fst χ₁
   inv σIso = fst χ₂
-  rightInv σIso = funExt⁻ (cong fst χ₁∘χ₂≡id)
-  leftInv σIso = funExt⁻ (cong fst χ₂∘χ₁≡id)
+  sec σIso = funExt⁻ (cong fst χ₁∘χ₂≡id)
+  ret σIso = funExt⁻ (cong fst χ₂∘χ₁≡id)
 
   σEquiv : CommAlgebraEquiv (σ x) (σ y)
   fst σEquiv = isoToEquiv σIso

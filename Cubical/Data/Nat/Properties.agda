@@ -12,33 +12,62 @@ open import Cubical.Data.Empty as ⊥
 open import Cubical.Data.Sigma
 open import Cubical.Data.Sum.Base
 
+open import Cubical.Data.Bool.Base
+
 open import Cubical.Relation.Nullary
 
 private
   variable
     l m n : ℕ
 
+-- decidability of boolean builtins
+_<ᵇ?_ : ∀ m n → Dec (Bool→Type (m <ᵇ n))
+m <ᵇ? n = DecBool→Type {m <ᵇ n}
+
+_≡ᵇ?_ : ∀ m n → Dec (Bool→Type (m ≡ᵇ n))
+m ≡ᵇ? n = DecBool→Type {m ≡ᵇ n}
+
 min : ℕ → ℕ → ℕ
 min zero m = zero
 min (suc n) zero = zero
-min (suc n) (suc m) = suc (min n m)
+min (suc n) (suc m) with n <ᵇ? m
+... | no  _ = suc m
+... | yes _ = suc n
+
+minSuc : min (suc n) (suc m) ≡ suc (min n m)
+minSuc {zero} {zero} = refl
+minSuc {zero} {suc m} = refl
+minSuc {suc n} {zero} = refl
+minSuc {suc n} {suc m} with suc n <ᵇ? suc m
+... | yes _ = refl
+... | no  _ = refl
 
 minComm : (n m : ℕ) → min n m ≡ min m n
 minComm zero zero = refl
 minComm zero (suc m) = refl
 minComm (suc n) zero = refl
-minComm (suc n) (suc m) = cong suc (minComm n m)
+minComm (suc n) (suc m) = minSuc ∙∙ cong suc (minComm n m) ∙∙ sym minSuc
 
 max : ℕ → ℕ → ℕ
 max zero m = m
 max (suc n) zero = suc n
-max (suc n) (suc m) = suc (max n m)
+max (suc n) (suc m) with n <ᵇ? m
+... | no  _ = suc n
+... | yes _ = suc m
+
+maxSuc : max (suc n) (suc m) ≡ suc (max n m)
+maxSuc {zero} {zero} = refl
+maxSuc {zero} {suc m} = refl
+maxSuc {suc n} {zero} = refl
+maxSuc {suc n} {suc m} with suc n <ᵇ? suc m
+... | no  _ = refl
+... | yes _ = refl
 
 maxComm : (n m : ℕ) → max n m ≡ max m n
 maxComm zero zero = refl
 maxComm zero (suc m) = refl
 maxComm (suc n) zero = refl
-maxComm (suc n) (suc m) = cong suc (maxComm n m)
+maxComm (suc n) (suc m) = maxSuc ∙∙ cong suc (maxComm n m) ∙∙ sym maxSuc
 
 znots : ¬ (0 ≡ suc n)
 znots eq = subst (caseNat ℕ ⊥) eq 0
@@ -85,14 +114,14 @@ decodeℕ (suc n) (suc m) = λ r → cong suc (decodeℕ n m r)
   is : Iso (n ≡ m) (codeℕ n m)
   Iso.fun is = encodeℕ n m
   Iso.inv is = decodeℕ n m
-  Iso.rightInv is = sect n m
+  Iso.sec is = sect n m
     where
     sect : (n m : ℕ) → (r : codeℕ n m) → (encodeℕ n m (decodeℕ n m r) ≡ r)
     sect zero zero tt = refl
     sect zero (suc m) r = ⊥.rec r
     sect (suc n) zero r = ⊥.rec r
     sect (suc n) (suc m) r = sect n m r
-  Iso.leftInv is = retr n m
+  Iso.ret is = retr n m
     where
     reflRetr : (n : ℕ) → decodeℕ n n (encodeℕ n n refl) ≡ refl
     reflRetr zero = refl
@@ -108,12 +137,12 @@ decodeℕ (suc n) (suc m) = λ r → cong suc (decodeℕ n m r)
   is : Iso (n ≡ m) (codeℕ n m)
   Iso.fun is = compute-eqℕ n m
   Iso.inv is = decodeℕ n m
-  Iso.rightInv is = sect n m
+  Iso.sec is = sect n m
     where
     sect : (n m : ℕ) → (r : codeℕ n m) → compute-eqℕ n m (decodeℕ n m r) ≡ r
     sect zero zero tt = refl
     sect (suc n) (suc m) r = sect n m r
-  Iso.leftInv is = retr n m
+  Iso.ret is = retr n m
     where
     reflRetr : (n : ℕ) → decodeℕ n n (compute-eqℕ n n refl) ≡ refl
     reflRetr zero = refl
@@ -122,14 +151,22 @@ decodeℕ (suc n) (suc m) = λ r → cong suc (decodeℕ n m r)
     retr : (n m : ℕ) → (p : n ≡ m) → decodeℕ n m (compute-eqℕ n m p) ≡ p
     retr n m p = J (λ m p → decodeℕ n m (compute-eqℕ n m p) ≡ p) (reflRetr n) p
 
+-- Conversions between boolean equality (≡ᵇ) and path equality (≡)
+
+≡ᵇ→≡ : Bool→Type (m ≡ᵇ n) → m ≡ n
+≡ᵇ→≡ {zero}  {zero}  t = refl
+≡ᵇ→≡ {suc m} {suc n} t = cong suc (≡ᵇ→≡ t)
+
+≡→≡ᵇ : m ≡ n → Bool→Type (m ≡ᵇ n)
+≡→≡ᵇ {zero}  {zero}  _ = tt
+≡→≡ᵇ {zero}  {suc n} p = ⊥.rec (znots p)
+≡→≡ᵇ {suc m} {zero}  p = ⊥.rec (snotz p)
+≡→≡ᵇ {suc m} {suc n} p = ≡→≡ᵇ {m} {n} (cong predℕ p)
 
 discreteℕ : Discrete ℕ
-discreteℕ zero zero = yes refl
-discreteℕ zero (suc n) = no znots
-discreteℕ (suc m) zero = no snotz
-discreteℕ (suc m) (suc n) with discreteℕ m n
-... | yes p = yes (cong suc p)
-... | no p = no (λ x → p (injSuc x))
+discreteℕ m n with m ≡ᵇ? n
+... | no ¬p = no  (¬p ∘ ≡→≡ᵇ)
+... | yes p = yes (≡ᵇ→≡ p)
 
 separatedℕ : Separated ℕ
 separatedℕ = Discrete→Separated discreteℕ
@@ -222,6 +259,9 @@ m+n≡1→m≡0×n≡1⊎m≡1n≡0 {suc m} {n} x =
 ·-identityʳ zero = refl
 ·-identityʳ (suc m) = cong suc (·-identityʳ m)
 
+·2≡∘diag+ : ∀ m → 2 · m ≡ m + m
+·2≡∘diag+ m = cong (m +_) (·-identityˡ m)
+
 0≡n·sm→0≡n : 0 ≡ n · suc m → 0 ≡ n
 0≡n·sm→0≡n {n = zero} p = refl
 0≡n·sm→0≡n {n = suc n} p = ⊥.rec (znots p)
@@ -234,17 +274,30 @@ inj-·sm {suc l} {m} {suc n} p = cong suc (inj-·sm (inj-m+ {m = suc m} p))
 inj-sm· : suc m · l ≡ suc m · n → l ≡ n
 inj-sm· {m} {l} {n} p = inj-·sm (·-comm l (suc m) ∙ p ∙ ·-comm (suc m) n)
 
+≢0→NonZero : ∀ {x : ℕ} → ¬ x ≡ 0 → NonZero x
+≢0→NonZero {zero} nx0 = nx0 refl
+≢0→NonZero {suc x} nx0 = tt
+
 integral-domain-· : {k l : ℕ} → (k ≡ 0 → ⊥) → (l ≡ 0 → ⊥) → (k · l ≡ 0 → ⊥)
 integral-domain-· {zero} {l} ¬p ¬q r = ¬p refl
 integral-domain-· {suc k} {zero} ¬p ¬q r = ¬q refl
 integral-domain-· {suc k} {suc l} ¬p ¬q r = snotz r
+
+left≢0-of-·≢0 : ∀ k l → (k · l ≡ 0 → ⊥) → (k ≡ 0 → ⊥)
+left≢0-of-·≢0 zero l ¬0 = ¬0
+left≢0-of-·≢0 (suc k) l ¬0 = snotz
+
+-- Arithmetic facts about ^
+
+1^≡1 : ∀ m → 1 ^ m ≡ 1
+1^≡1 zero    = refl
+1^≡1 (suc m) = +-zero _ ∙ 1^≡1 m
 
 -- Arithmetic facts about ∸
 
 zero∸ : ∀ n → zero ∸ n ≡ zero
 zero∸ zero = refl
 zero∸ (suc _) = refl
-
 
 n∸n : (n : ℕ) → n ∸ n ≡ 0
 n∸n zero = refl
@@ -269,6 +322,12 @@ n∸n (suc n) = n∸n n
 ∸-distribʳ m       zero    k = refl
 ∸-distribʳ zero    (suc n) k = sym (zero∸ (k + n · k))
 ∸-distribʳ (suc m) (suc n) k = ∸-distribʳ m n k ∙ sym (∸-cancelˡ k (m · k) (n · k))
+
+∸≡0→≡ : m ∸ n ≡ 0 → n ∸ m ≡ 0 → m ≡ n
+∸≡0→≡ {zero}  {zero}  _ _ = refl
+∸≡0→≡ {zero}  {suc n} _ q = ⊥.rec (snotz q)
+∸≡0→≡ {suc m} {zero}  p _ = ⊥.rec (snotz p)
+∸≡0→≡ {suc m} {suc n} p q = cong suc (∸≡0→≡ {m} {n} p q)
 
 infix 6 _!
 infix 7 _choose_
