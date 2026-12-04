@@ -1,0 +1,149 @@
+<!DOCTYPE HTML>
+<html><head><meta charset="utf-8"><title>Cubical.Papers.Containers</title><link rel="stylesheet" href="Agda.css"></head><body><pre class="Agda"><a id="1" class="Comment">{-
+Please do not move this file. Changes should only be made if
+necessary.
+
+This file contains pointers to the code examples and main results from
+the paper:
+
+Formalising inductive and coinductive containers,
+
+-}</a>
+
+<a id="215" class="Comment">-- The &quot;--safe&quot; flag ensures that there are no postulates or</a>
+<a id="276" class="Comment">-- unfinished goals</a>
+<a id="296" class="Symbol">{-#</a> <a id="300" class="Keyword">OPTIONS</a> <a id="308" class="Pragma">--safe</a> <a id="315" class="Pragma">--cubical</a> <a id="325" class="Pragma">--guardedness</a> <a id="339" class="Symbol">#-}</a>
+
+<a id="344" class="Keyword">module</a> <a id="351" href="Cubical.Papers.Containers.html" class="Module">Cubical.Papers.Containers</a> <a id="377" class="Keyword">where</a>
+
+<a id="384" class="Comment">-- 2</a>
+<a id="389" class="Keyword">open</a> <a id="394" class="Keyword">import</a> <a id="401" href="Cubical.Data.Unit.html" class="Module">Cubical.Data.Unit</a>                               <a id="449" class="Symbol">as</a> <a id="452" class="Module">UnitType</a>
+<a id="461" class="Keyword">open</a> <a id="466" class="Keyword">import</a> <a id="473" href="Cubical.Data.Empty.html" class="Module">Cubical.Data.Empty</a>                              <a id="521" class="Symbol">as</a> <a id="524" class="Module">EmptyType</a>
+<a id="534" class="Keyword">open</a> <a id="539" class="Keyword">import</a> <a id="546" href="Cubical.Data.Nat.html" class="Module">Cubical.Data.Nat</a> <a id="563" class="Symbol">as</a> <a id="566" class="Module">Nat</a> <a id="570" class="Keyword">hiding</a> <a id="577" class="Symbol">(</a><a id="578" href="Cubical.Data.Nat.Base.html#1421" class="Function">isEven</a><a id="584" class="Symbol">)</a>
+<a id="586" class="Keyword">open</a> <a id="591" class="Keyword">import</a> <a id="598" href="Cubical.Codata.Stream.html" class="Module">Cubical.Codata.Stream</a>                           <a id="646" class="Symbol">as</a> <a id="649" class="Module">StreamType</a>
+<a id="660" class="Keyword">open</a> <a id="665" href="Cubical.Codata.Stream.Properties.html#1671" class="Module">StreamType.Equality≅Bisimulation</a> <a id="698" class="Keyword">renaming</a> <a id="707" class="Symbol">(</a><a id="708" href="Cubical.Codata.Stream.Properties.html#1873" class="Function">bisim</a> <a id="714" class="Symbol">to</a> <a id="717" class="Function">id</a><a id="719" class="Symbol">)</a>
+<a id="721" class="Keyword">open</a> <a id="726" class="Keyword">import</a> <a id="733" href="Cubical.Foundations.Prelude.html" class="Module">Cubical.Foundations.Prelude</a>                     <a id="781" class="Symbol">as</a> <a id="784" class="Module">Foundations</a>
+
+<a id="797" class="Keyword">open</a> <a id="802" class="Keyword">import</a> <a id="809" href="Cubical.Data.W.W.html" class="Module">Cubical.Data.W.W</a>                                <a id="857" class="Symbol">as</a> <a id="860" class="Module">W-Type</a>
+<a id="867" class="Keyword">open</a> <a id="872" class="Keyword">import</a> <a id="879" href="Cubical.Codata.M.MRecord.html" class="Module">Cubical.Codata.M.MRecord</a>                        <a id="927" class="Symbol">as</a> <a id="930" class="Module">M-Type</a>
+
+<a id="938" class="Keyword">open</a> <a id="943" class="Keyword">import</a> <a id="950" href="Cubical.Data.Containers.Base.html" class="Module">Cubical.Data.Containers.Base</a>                    <a id="998" class="Symbol">as</a> <a id="1001" class="Module">Container</a>
+
+<a id="1012" class="Comment">-- 3</a>
+<a id="1017" class="Keyword">open</a> <a id="1022" class="Keyword">import</a> <a id="1029" href="Cubical.Data.Containers.Algebras.html" class="Module">Cubical.Data.Containers.Algebras</a>                <a id="1077" class="Symbol">as</a> <a id="1080" class="Module">ContAlg</a>
+<a id="1088" class="Keyword">open</a> <a id="1093" class="Keyword">import</a> <a id="1100" href="Cubical.Codata.Containers.Coalgebras.html" class="Module">Cubical.Codata.Containers.Coalgebras</a>            <a id="1148" class="Symbol">as</a> <a id="1151" class="Module">ContCoAlg</a>
+
+<a id="1162" class="Comment">-- 4</a>
+<a id="1167" class="Keyword">open</a> <a id="1172" class="Keyword">import</a> <a id="1179" href="Cubical.Data.Containers.InductiveContainers.html" class="Module">Cubical.Data.Containers.InductiveContainers</a>     <a id="1227" class="Symbol">as</a> <a id="1230" class="Module">IndCon</a>
+<a id="1237" class="Keyword">open</a> <a id="1242" class="Keyword">import</a> <a id="1249" href="Cubical.Codata.Containers.CoinductiveContainers.html" class="Module">Cubical.Codata.Containers.CoinductiveContainers</a> <a id="1297" class="Symbol">as</a> <a id="1300" class="Module">CoIndCon</a>
+
+<a id="1310" class="Comment">-- Unit type:</a>
+<a id="1324" class="Keyword">open</a> <a id="1329" href="Cubical.Data.Unit.html" class="Module">UnitType</a> <a id="1338" class="Keyword">renaming</a> <a id="1347" class="Symbol">(</a><a id="1348" href="Cubical.Data.Unit.Base.html#149" class="Record">Unit</a> <a id="1353" class="Symbol">to</a> <a id="1356" class="Record">⊤</a><a id="1357" class="Symbol">)</a>
+
+<a id="1360" class="Comment">-- Empty type:</a>
+<a id="1375" class="Keyword">open</a> <a id="1380" href="Cubical.Data.Empty.html" class="Module">EmptyType</a> <a id="1390" class="Keyword">using</a> <a id="1396" class="Symbol">(</a><a id="1397" href="Cubical.Data.Empty.Base.html#122" class="Datatype">⊥</a><a id="1398" class="Symbol">)</a>
+
+<a id="1401" class="Comment">-- Natural numbers:</a>
+<a id="1421" class="Keyword">open</a> <a id="1426" href="Cubical.Data.Nat.html" class="Module">Nat</a> <a id="1430" class="Keyword">using</a> <a id="1436" class="Symbol">(</a><a id="1437" href="Agda.Builtin.Nat.html#203" class="Datatype">ℕ</a><a id="1438" class="Symbol">)</a>
+
+<a id="1441" class="Comment">-- Σ-type:</a>
+<a id="1452" class="Comment">-- omitted (we use a primitive version)</a>
+
+<a id="1493" class="Comment">-- Streams</a>
+<a id="1504" class="Keyword">open</a> <a id="1509" href="Cubical.Codata.Stream.html" class="Module">StreamType</a> <a id="1520" class="Keyword">using</a> <a id="1526" class="Symbol">(</a><a id="1527" href="Cubical.Codata.Stream.Base.html#120" class="Record">Stream</a><a id="1533" class="Symbol">)</a>
+
+<a id="1536" class="Comment">-- isEven, isEven+</a>
+<a id="isEven"></a><a id="1555" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1562" class="Symbol">:</a> <a id="1564" href="Agda.Builtin.Nat.html#203" class="Datatype">ℕ</a> <a id="1566" class="Symbol">→</a> <a id="1568" href="Agda.Primitive.html#388" class="Primitive">Type</a>
+<a id="1573" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1580" href="Agda.Builtin.Nat.html#221" class="InductiveConstructor">zero</a> <a id="1585" class="Symbol">=</a> <a id="1587" href="Cubical.Papers.Containers.html#1356" class="Record">⊤</a>
+<a id="1589" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1596" class="Symbol">(</a><a id="1597" href="Agda.Builtin.Nat.html#234" class="InductiveConstructor">suc</a> <a id="1601" href="Agda.Builtin.Nat.html#221" class="InductiveConstructor">zero</a><a id="1605" class="Symbol">)</a> <a id="1607" class="Symbol">=</a> <a id="1609" href="Cubical.Data.Empty.Base.html#122" class="Datatype">⊥</a>
+<a id="1611" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1618" class="Symbol">(</a><a id="1619" href="Agda.Builtin.Nat.html#234" class="InductiveConstructor">suc</a> <a id="1623" class="Symbol">(</a><a id="1624" href="Agda.Builtin.Nat.html#234" class="InductiveConstructor">suc</a> <a id="1628" href="Cubical.Papers.Containers.html#1628" class="Bound">n</a><a id="1629" class="Symbol">))</a> <a id="1632" class="Symbol">=</a> <a id="1634" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1641" href="Cubical.Papers.Containers.html#1628" class="Bound">n</a>
+
+<a id="isEven+"></a><a id="1644" href="Cubical.Papers.Containers.html#1644" class="Function">isEven+</a> <a id="1652" class="Symbol">:</a> <a id="1654" class="Symbol">(</a><a id="1655" href="Cubical.Papers.Containers.html#1655" class="Bound">n</a> <a id="1657" class="Symbol">:</a> <a id="1659" href="Agda.Builtin.Nat.html#203" class="Datatype">ℕ</a><a id="1660" class="Symbol">)</a> <a id="1662" class="Symbol">→</a> <a id="1664" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1671" href="Cubical.Papers.Containers.html#1655" class="Bound">n</a> <a id="1673" class="Symbol">→</a> <a id="1675" href="Cubical.Papers.Containers.html#1555" class="Function">isEven</a> <a id="1682" class="Symbol">(</a><a id="1683" class="Number">2</a> <a id="1685" href="Agda.Builtin.Nat.html#336" class="Primitive Operator">+</a> <a id="1687" href="Cubical.Papers.Containers.html#1655" class="Bound">n</a><a id="1688" class="Symbol">)</a>
+<a id="1690" href="Cubical.Papers.Containers.html#1644" class="Function">isEven+</a> <a id="1698" href="Cubical.Papers.Containers.html#1698" class="Bound">n</a> <a id="1700" href="Cubical.Papers.Containers.html#1700" class="Bound">p</a> <a id="1702" class="Symbol">=</a> <a id="1704" href="Cubical.Papers.Containers.html#1700" class="Bound">p</a>
+
+<a id="1707" class="Comment">-- The interval type</a>
+<a id="1728" class="Keyword">open</a> <a id="1733" href="Cubical.Foundations.Prelude.html" class="Module">Foundations</a> <a id="1745" class="Keyword">using</a> <a id="1751" class="Symbol">(</a><a id="1752" href="Agda.Primitive.Cubical.html#150" class="Datatype">I</a> <a id="1754" class="Symbol">;</a> <a id="1756" href="Cubical.Core.Primitives.html#390" class="Primitive">_∧_</a> <a id="1760" class="Symbol">;</a> <a id="1762" href="Cubical.Core.Primitives.html#449" class="Primitive">_∨_</a> <a id="1766" class="Symbol">;</a> <a id="1768" href="Cubical.Core.Primitives.html#508" class="Primitive">~_</a> <a id="1771" class="Symbol">;</a> <a id="1773" href="Agda.Primitive.Cubical.html#193" class="InductiveConstructor">i0</a> <a id="1776" class="Symbol">;</a> <a id="1778" href="Agda.Primitive.Cubical.html#221" class="InductiveConstructor">i1</a><a id="1780" class="Symbol">)</a>
+
+<a id="1783" class="Comment">-- The path type</a>
+<a id="1800" class="Keyword">open</a> <a id="1805" href="Cubical.Foundations.Prelude.html" class="Module">Foundations</a> <a id="1817" class="Keyword">using</a> <a id="1823" class="Symbol">(</a><a id="1824" href="Agda.Builtin.Cubical.Path.html#272" class="Function Operator">_≡_</a><a id="1827" class="Symbol">)</a>
+
+<a id="1830" class="Comment">-- refl and ⁻¹</a>
+<a id="1845" class="Keyword">open</a> <a id="1850" href="Cubical.Foundations.Prelude.html" class="Module">Foundations</a> <a id="1862" class="Keyword">using</a> <a id="1868" class="Symbol">(</a><a id="1869" href="Cubical.Foundations.Prelude.html#892" class="Function">refl</a> <a id="1874" class="Symbol">;</a> <a id="1876" href="Cubical.Foundations.Prelude.html#945" class="Function">sym</a><a id="1879" class="Symbol">)</a>
+
+<a id="1882" class="Comment">-- hcomp</a>
+<a id="1891" class="Keyword">open</a> <a id="1896" href="Cubical.Foundations.Prelude.html" class="Module">Foundations</a> <a id="1908" class="Keyword">using</a> <a id="1914" class="Symbol">(</a><a id="1915" href="Cubical.Core.Primitives.html#626" class="Primitive">hcomp</a><a id="1920" class="Symbol">)</a>
+
+<a id="1923" class="Comment">-- construction of top</a>
+<a id="1946" class="Keyword">module</a> <a id="1953" href="Cubical.Papers.Containers.html#1953" class="Module">_</a> <a id="1955" class="Symbol">{</a><a id="1956" href="Cubical.Papers.Containers.html#1956" class="Bound">A</a> <a id="1958" class="Symbol">:</a> <a id="1960" href="Agda.Primitive.html#388" class="Primitive">Type</a><a id="1964" class="Symbol">}</a> <a id="1966" class="Symbol">{</a><a id="1967" href="Cubical.Papers.Containers.html#1967" class="Bound">x</a> <a id="1969" href="Cubical.Papers.Containers.html#1969" class="Bound">y</a> <a id="1971" href="Cubical.Papers.Containers.html#1971" class="Bound">z</a> <a id="1973" href="Cubical.Papers.Containers.html#1973" class="Bound">w</a> <a id="1975" class="Symbol">:</a> <a id="1977" href="Cubical.Papers.Containers.html#1956" class="Bound">A</a><a id="1978" class="Symbol">}</a> <a id="1980" class="Symbol">{</a><a id="1981" href="Cubical.Papers.Containers.html#1981" class="Bound">p</a> <a id="1983" class="Symbol">:</a> <a id="1985" href="Cubical.Papers.Containers.html#1967" class="Bound">x</a> <a id="1987" href="Agda.Builtin.Cubical.Path.html#272" class="Function Operator">≡</a> <a id="1989" href="Cubical.Papers.Containers.html#1971" class="Bound">z</a><a id="1990" class="Symbol">}</a> <a id="1992" class="Symbol">{</a><a id="1993" href="Cubical.Papers.Containers.html#1993" class="Bound">q</a> <a id="1995" class="Symbol">:</a> <a id="1997" href="Cubical.Papers.Containers.html#1967" class="Bound">x</a> <a id="1999" href="Agda.Builtin.Cubical.Path.html#272" class="Function Operator">≡</a> <a id="2001" href="Cubical.Papers.Containers.html#1969" class="Bound">y</a><a id="2002" class="Symbol">}</a> <a id="2004" class="Symbol">{</a><a id="2005" href="Cubical.Papers.Containers.html#2005" class="Bound">r</a> <a id="2007" class="Symbol">:</a> <a id="2009" href="Cubical.Papers.Containers.html#1969" class="Bound">y</a> <a id="2011" href="Agda.Builtin.Cubical.Path.html#272" class="Function Operator">≡</a> <a id="2013" href="Cubical.Papers.Containers.html#1973" class="Bound">w</a><a id="2014" class="Symbol">}</a>
+  <a id="2018" class="Keyword">where</a>
+  <a id="2026" href="Cubical.Papers.Containers.html#2026" class="Function">top</a> <a id="2030" class="Symbol">:</a> <a id="2032" href="Cubical.Papers.Containers.html#1971" class="Bound">z</a> <a id="2034" href="Agda.Builtin.Cubical.Path.html#272" class="Function Operator">≡</a> <a id="2036" href="Cubical.Papers.Containers.html#1973" class="Bound">w</a>
+  <a id="2040" href="Cubical.Papers.Containers.html#2026" class="Function">top</a> <a id="2044" href="Cubical.Papers.Containers.html#2044" class="Bound">i</a> <a id="2046" class="Symbol">=</a> <a id="2048" href="Cubical.Core.Primitives.html#626" class="Primitive">hcomp</a> <a id="2054" class="Symbol">(λ</a> <a id="2057" href="Cubical.Papers.Containers.html#2057" class="Bound">j</a> <a id="2059" class="Symbol">→</a> <a id="2061" class="Symbol">λ</a> <a id="2063" class="Symbol">{(</a><a id="2065" href="Cubical.Papers.Containers.html#2044" class="Bound">i</a> <a id="2067" class="Symbol">=</a> <a id="2069" href="Agda.Primitive.Cubical.html#193" class="InductiveConstructor">i0</a><a id="2071" class="Symbol">)</a> <a id="2073" class="Symbol">→</a> <a id="2075" href="Cubical.Papers.Containers.html#1981" class="Bound">p</a> <a id="2077" href="Cubical.Papers.Containers.html#2057" class="Bound">j</a> <a id="2079" class="Symbol">;</a>
+                           <a id="2108" class="Symbol">(</a><a id="2109" href="Cubical.Papers.Containers.html#2044" class="Bound">i</a> <a id="2111" class="Symbol">=</a> <a id="2113" href="Agda.Primitive.Cubical.html#221" class="InductiveConstructor">i1</a><a id="2115" class="Symbol">)</a> <a id="2117" class="Symbol">→</a> <a id="2119" href="Cubical.Papers.Containers.html#2005" class="Bound">r</a> <a id="2121" href="Cubical.Papers.Containers.html#2057" class="Bound">j</a><a id="2122" class="Symbol">})</a>
+                <a id="2141" class="Symbol">(</a><a id="2142" href="Cubical.Papers.Containers.html#1993" class="Bound">q</a> <a id="2144" href="Cubical.Papers.Containers.html#2044" class="Bound">i</a><a id="2145" class="Symbol">)</a>
+
+<a id="2148" class="Comment">-- transport and subst</a>
+<a id="2171" class="Keyword">open</a> <a id="2176" href="Cubical.Foundations.Prelude.html" class="Module">Foundations</a> <a id="2188" class="Keyword">using</a> <a id="2194" class="Symbol">(</a><a id="2195" href="Cubical.Foundations.Prelude.html#9674" class="Function">transport</a> <a id="2205" class="Symbol">;</a> <a id="2207" href="Cubical.Foundations.Prelude.html#10205" class="Function">subst</a><a id="2212" class="Symbol">)</a>
+
+<a id="2215" class="Comment">-- funExt</a>
+<a id="2225" class="Keyword">open</a> <a id="2230" href="Cubical.Foundations.Prelude.html" class="Module">Foundations</a> <a id="2242" class="Keyword">using</a> <a id="2248" class="Symbol">(</a><a id="2249" href="Cubical.Foundations.Prelude.html#10976" class="Function">funExt</a><a id="2255" class="Symbol">)</a>
+
+<a id="2258" class="Comment">-- bisimulation and identity type of streams</a>
+<a id="2303" class="Keyword">open</a> <a id="2308" href="Cubical.Codata.Stream.Properties.html#1671" class="Module">StreamType.Equality≅Bisimulation</a>
+  <a id="2343" class="Keyword">using</a> <a id="2349" class="Symbol">(</a><a id="2350" href="Cubical.Codata.Stream.Properties.html#1725" class="Record Operator">_≈_</a><a id="2353" class="Symbol">)</a> <a id="2355" class="Keyword">renaming</a> <a id="2364" class="Symbol">(</a><a id="2365" href="Cubical.Codata.Stream.Properties.html#1873" class="Function">bisim</a> <a id="2371" class="Symbol">to</a> <a id="2374" class="Function">id</a><a id="2376" class="Symbol">)</a>
+
+
+<a id="2380" class="Comment">-- 2.2 The W-type and the M-type</a>
+
+<a id="2414" class="Comment">-- The W-type</a>
+<a id="2428" class="Keyword">open</a> <a id="2433" href="Cubical.Data.W.W.html" class="Module">W-Type</a> <a id="2440" class="Keyword">using</a> <a id="2446" class="Symbol">(</a><a id="2447" href="Cubical.Data.W.W.html#205" class="Datatype">W</a><a id="2448" class="Symbol">)</a>
+
+<a id="2451" class="Comment">-- The M-type</a>
+<a id="2465" class="Keyword">open</a> <a id="2470" href="Cubical.Codata.M.MRecord.html" class="Module">M-Type</a> <a id="2477" class="Keyword">using</a> <a id="2483" class="Symbol">(</a><a id="2484" href="Cubical.Codata.M.MRecord.html#251" class="Record">M</a><a id="2485" class="Symbol">)</a>
+
+<a id="2488" class="Comment">-- MCoind</a>
+<a id="2498" class="Keyword">open</a> <a id="2503" href="Cubical.Codata.M.MRecord.html" class="Module">M-Type</a> <a id="2510" class="Keyword">using</a> <a id="2516" class="Symbol">(</a><a id="2517" href="Cubical.Codata.M.MRecord.html#943" class="Function">MCoind</a><a id="2523" class="Symbol">)</a>
+
+<a id="2526" class="Comment">-- 2.3 Containers</a>
+<a id="2544" class="Comment">-- Definition 3</a>
+<a id="2560" class="Keyword">open</a> <a id="2565" href="Cubical.Data.Containers.Base.html" class="Module">Container</a> <a id="2575" class="Keyword">using</a> <a id="2581" class="Symbol">(</a><a id="2582" href="Cubical.Data.Containers.Base.html#757" class="Record">GenContainer</a><a id="2594" class="Symbol">)</a>
+
+<a id="2597" class="Comment">-- Definitions 4 and 5</a>
+<a id="2620" class="Comment">-- Omitted (not used explicitly in formalisation)</a>
+
+
+<a id="2672" class="Comment">---- 3 Setting up ----</a>
+<a id="2695" class="Comment">-- Fixed points:</a>
+<a id="2712" class="Keyword">open</a> <a id="2717" href="Cubical.Data.Containers.Algebras.html#436" class="Module">ContAlg.Algs</a> <a id="2730" class="Keyword">using</a> <a id="2736" class="Symbol">(</a><a id="2737" href="Cubical.Data.Containers.Algebras.html#538" class="Record">FixedPoint</a><a id="2747" class="Symbol">)</a>
+
+<a id="2750" class="Comment">-- WAlg</a>
+<a id="2758" class="Keyword">open</a> <a id="2763" href="Cubical.Data.Containers.Algebras.html#436" class="Module">ContAlg.Algs</a> <a id="2776" class="Keyword">using</a> <a id="2782" class="Symbol">(</a><a id="2783" href="Cubical.Data.Containers.Algebras.html#723" class="Function">WAlg</a><a id="2787" class="Symbol">)</a>
+
+<a id="2790" class="Comment">-- MAlg</a>
+<a id="2798" class="Keyword">open</a> <a id="2803" href="Cubical.Codata.Containers.Coalgebras.html#336" class="Module">ContCoAlg.Coalgs</a> <a id="2820" class="Keyword">using</a> <a id="2826" class="Symbol">(</a><a id="2827" href="Cubical.Codata.Containers.Coalgebras.html#419" class="Function">MAlg</a><a id="2831" class="Symbol">)</a>
+
+<a id="2834" class="Comment">-- Pos</a>
+<a id="2841" class="Keyword">open</a> <a id="2846" href="Cubical.Data.Containers.Algebras.html#436" class="Module">ContAlg.Algs</a> <a id="2859" class="Keyword">using</a> <a id="2865" class="Symbol">(</a><a id="2866" href="Cubical.Data.Containers.Algebras.html#967" class="Datatype">Pos</a><a id="2869" class="Symbol">)</a>
+
+<a id="2872" class="Comment">-- Definition 6</a>
+<a id="2888" class="Comment">-- Omitted (used implicitly)</a>
+
+<a id="2918" class="Comment">-- Lemma 7</a>
+<a id="2929" class="Keyword">open</a> <a id="2934" href="Cubical.Data.Containers.Algebras.html#436" class="Module">ContAlg.Algs</a> <a id="2947" class="Keyword">using</a> <a id="2953" class="Symbol">(</a><a id="2954" href="Cubical.Data.Containers.Algebras.html#1682" class="Function">PosIndFun</a><a id="2963" class="Symbol">)</a>
+
+
+<a id="2967" class="Comment">---- 4 Fixed points ----</a>
+<a id="2992" class="Comment">-- Theorem 8</a>
+<a id="3005" class="Keyword">open</a> <a id="3010" href="Cubical.Data.Containers.InductiveContainers.html" class="Module">IndCon</a> <a id="3017" class="Keyword">using</a> <a id="3023" class="Symbol">(</a><a id="3024" href="Cubical.Data.Containers.InductiveContainers.html#727" class="Function">into</a> <a id="3029" class="Symbol">;</a> <a id="3031" href="Cubical.Data.Containers.InductiveContainers.html#1321" class="Function">α̅</a> <a id="3034" class="Symbol">;</a> <a id="3036" href="Cubical.Data.Containers.InductiveContainers.html#1428" class="Function">α̅Comm</a> <a id="3043" class="Symbol">;</a> <a id="3045" href="Cubical.Data.Containers.InductiveContainers.html#1688" class="Function">α̅Unique</a><a id="3053" class="Symbol">)</a>
+
+<a id="3056" class="Comment">-- Theorem 9</a>
+<a id="3069" class="Keyword">open</a> <a id="3074" href="Cubical.Codata.Containers.CoinductiveContainers.html" class="Module">CoIndCon</a> <a id="3083" class="Keyword">using</a> <a id="3089" class="Symbol">(</a><a id="3090" href="Cubical.Codata.Containers.CoinductiveContainers.html#10215" class="Function">β̅Unique</a><a id="3098" class="Symbol">)</a>
+
+<a id="3101" class="Comment">-- Lemma 10</a>
+<a id="3113" class="Keyword">open</a> <a id="3118" href="Cubical.Codata.Containers.CoinductiveContainers.html#1522" class="Module">CoIndCon.β1.β2</a> <a id="3133" class="Keyword">using</a> <a id="3139" class="Symbol">(</a><a id="3140" href="Cubical.Codata.Containers.CoinductiveContainers.html#1736" class="Function">β̅</a><a id="3142" class="Symbol">)</a>
+
+<a id="3145" class="Comment">-- Lemma 11 (fstEq and sndEq)</a>
+<a id="3175" class="Keyword">open</a> <a id="3180" href="Cubical.Codata.Containers.CoinductiveContainers.html" class="Module">CoIndCon</a> <a id="3189" class="Keyword">using</a> <a id="3195" class="Symbol">(</a><a id="3196" href="Cubical.Codata.Containers.CoinductiveContainers.html#6268" class="Function">fstEq</a> <a id="3202" class="Symbol">;</a> <a id="3204" href="Cubical.Codata.Containers.CoinductiveContainers.html#6328" class="Function">sndEq</a><a id="3209" class="Symbol">)</a>
+
+<a id="3212" class="Comment">-- Lemma 12</a>
+<a id="3224" class="Keyword">open</a> <a id="3229" href="Cubical.Codata.Containers.CoinductiveContainers.html" class="Module">CoIndCon</a> <a id="3238" class="Keyword">using</a> <a id="3244" class="Symbol">(</a><a id="3245" href="Cubical.Codata.Containers.CoinductiveContainers.html#3661" class="Function">preFstEqId</a><a id="3255" class="Symbol">)</a>
+</pre></body></html>
