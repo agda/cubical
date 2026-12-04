@@ -407,5 +407,4 @@ open Whitehead using (isConst-Susp·w)
 -- Follows directly from above but not formalised explicitly
 
 -- Theorem 6.23
--- Follows directly from above but not formalised explicitly (awaiting
--- refactoring of some code in the library)
+open Whitehead using (Whitehead⊂kerSuspHom)
