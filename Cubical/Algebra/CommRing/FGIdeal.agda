@@ -43,7 +43,7 @@ private
     ℓ ℓ' : Level
 
 module _ (Ring@(R , str) : CommRing ℓ) where
-  infixr 5 _holds
+  infixl 5 _holds
   _holds : hProp ℓ → Type ℓ
   P holds = fst P
   open CommRingStr str
