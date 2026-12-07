@@ -5,6 +5,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Equiv.Properties
+open import Cubical.Foundations.Equiv.HalfAdjoint using (congIso)
 open import Cubical.Foundations.Pointed
 open import Cubical.Foundations.Transport
 open import Cubical.Foundations.GroupoidLaws
@@ -27,6 +28,7 @@ open import Cubical.Data.Prod.Properties
 open import Cubical.HITs.Nullification hiding (elim)
 open import Cubical.HITs.Susp
 open import Cubical.HITs.SmashProduct
+open import Cubical.HITs.SmashProduct.SymmetricMonoidal
 open import Cubical.HITs.Pushout
 open import Cubical.HITs.Join hiding (elim)
 open import Cubical.HITs.Sn.Base
@@ -952,3 +954,396 @@ connectedFunPresConnected : ∀ {ℓ} {A B : Type ℓ} (n : ℕ) {f : A → B}
   → isConnected n B → isConnectedFun n f → isConnected n A
 connectedFunPresConnected n {f = f} conB conf =
   isOfHLevelRetractFromIso 0 (connectedTruncIso n f conf) conB
+
+isConnectedFunCompMin : ∀ {ℓA ℓB ℓC}
+  {A : Type ℓA} {B : Type ℓB} {C : Type ℓC}
+  (n m : ℕ) (f : A → B) (g : B → C)
+  → isConnectedFun n f → isConnectedFun m g
+  → isConnectedFun (min n m) (g ∘ f)
+isConnectedFunCompMin n m f g cf cg =
+  isConnectedComp g f (min n m)
+    (isConnectedFunSubtr (min n m)
+      (fst (min-≤-left {m = m} {n})) _
+    (subst (λ k → isConnectedFun k g)
+      (sym (snd (min-≤-left {m = m} {n}))
+      ∙ cong (fst (min-≤-left {m = m} {n}) +_)
+            (minComm m n)) cg))
+    (isConnectedFunSubtr (min n m)
+      (fst (min-≤-left {m = n} {m})) _
+    (subst (λ k → isConnectedFun k f)
+      (sym (snd (min-≤-left {m = n} {m}))) cf))
+
+isConnectedCodomain : ∀ {ℓ} {A B : Type ℓ}
+  (n m : ℕ) (f : A → B)
+  → isConnected n B
+  → isConnectedFun (m + n) f
+  → isConnected n A
+isConnectedCodomain n m f cA cf =
+  isOfHLevelRespectEquiv zero
+    (invEquiv (connectedTruncEquiv n f
+      (λ b → isConnectedSubtr n m (cf b))))
+      cA
+
+isConnectedSusp^ : {X : Type ℓ} (n m : HLevel)
+  → isConnected n X → isConnected (m + n) (Susp^ m X)
+isConnectedSusp^ n zero cX = cX
+isConnectedSusp^ {X = X} n (suc m) cX =
+  subst (isConnected (suc (m + n))) (sym (Susp^-comm m X))
+    (isConnectedSusp (m + n) (isConnectedSusp^ n m cX))
+
+isConnectedSusp^Fun : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} (f : A → B)
+  (n m : ℕ) → isConnectedFun n f → isConnectedFun (m + n) (Susp^Fun f m)
+isConnectedSusp^Fun f n zero cf = cf
+isConnectedSusp^Fun f n (suc m) cf =
+  subst (λ k → isConnectedFun k (Susp^Fun (suspFun f) m))
+         (+-suc m n)
+         (isConnectedSusp^Fun (suspFun f) (suc n) m
+           (isConnectedSuspFun _ n cf))
+
+private
+  variable
+    ℓ' : Level
+    ℓ'' : Level
+    ℓ''' : Level
+
+private
+  ⋀→idfun' : (A : Pointed ℓ) {B : Type ℓ'} (C : Pointed ℓ'')
+    (f : typ A → B) → A ⋀ C → (B , f (pt A)) ⋀ C
+  ⋀→idfun' A C f = f ⋀→refl idfun (typ C)
+
+  ⋀→idfun'≡⋀→idfun : (A : Pointed ℓ) {B : Type ℓ'} {C : Pointed ℓ''}
+    → (f : typ A → B) (x : A ⋀ C)
+    → ((f , refl) ⋀→ idfun∙ C) x ≡ ⋀→idfun' A C f x
+  ⋀→idfun'≡⋀→idfun A {C = C} f =
+    ⋀-fun≡ ((f , refl) ⋀→ idfun∙ _) (⋀→idfun' A C f)
+      refl (λ _ → refl)
+      (λ x → flipSquare (sym (rUnit (push (inl (f x))))))
+      λ x → flipSquare (sym (rUnit (push (inr x))))
+
+module isConnected⋀→Lemmas
+  {A : Pointed ℓ} {B' : Type ℓ'} {C : Pointed ℓ''}
+  (f : typ A → B') (nC nf : ℕ)
+  (P : (B' , f (pt A)) ⋀ C → TypeOfHLevel ℓ''' (predℕ (nC + nf)))
+  (d : (x : _) → P ((⋀→idfun' A C f) x) .fst) where
+  B : Pointed _
+  B = B' , f (pt A)
+
+  Q : fst C → Type _
+  Q c = fiber {A = (k : fst B) → fst (P (inr (k , c)))}
+               {B = (k : fst A) → fst (P (inr (f k , c)))}
+               (_∘ f) (d ∘ λ a → inr (a , c))
+
+  Q⋆ : Q (pt C)
+  Q⋆ .fst b = subst (fst ∘ P) (push (inl b)) (d (inl tt))
+  Q⋆ .snd i a =
+    transp (λ j → fst (P ((push (inl (f a))) (i ∨ j))))
+         i (d (push (inl a) i))
+
+  module _ (Q-full : (c : fst C) → Q c)
+           (Q-fullβ : Q-full (pt C) ≡ Q⋆) where
+    g : (b : fst B)(c : fst C) → P (inr (b , c)) .fst
+    g b c = Q-full c .fst b
+
+    gₗ : (a : fst A) (c : fst C)
+      → g (f a) c ≡ d (inr (a , c))
+    gₗ a c = funExt⁻ (Q-full c .snd) a
+
+    gᵣ : (b : fst B)
+      → g b (pt C) ≡ Q⋆ .fst b
+    gᵣ b = funExt⁻ (cong fst Q-fullβ) b
+
+    gₗ≡gᵣ : (a : fst A)
+      → Square (gₗ a (pt C)) (gᵣ (f a))
+                refl (sym (funExt⁻ (snd Q⋆) a))
+    gₗ≡gᵣ a i j =
+      hcomp (λ k → λ {(i = i0) → gₗ a (pt C) (j ∨ ~ k)
+                     ; (i = i1) → gᵣ (f a) j
+                     ; (j = i0) → gₗ a (pt C) (~ i ∧ ~ k)
+                     ; (j = i1) → snd Q⋆ (~ i) a})
+            (snd (Q-fullβ j) (~ i) a)
+
+    r : (b : B ⋀ C) → P b .fst
+    r (inl x) = d (inl tt)
+    r (inr (x , c)) = g x c
+    r (push (inl x) i) =
+      ((λ j → transp (λ k → fst (P (push (inl x) (j ∧ k))))
+                      (~ j) (d (inl tt)))
+      ▷ (sym (gᵣ x))) i
+    r (push (inr x) i) =
+      (cong d (push (inr x)) ▷ sym (gₗ (pt A) x)) i
+    r (push (push a j) i) = lem j i
+      where
+      lem : SquareP (λ i j → P (push (push a i) j) .fst)
+            ((λ j → transp (λ k → fst (P (push (inl (f (pt A)))
+                            (j ∧ k)))) (~ j) (d (inl tt)))
+            ▷ sym (gᵣ (pt B)))
+            ((cong d (push (inr (pt C)))
+            ▷ sym (gₗ (pt A) (pt C))))
+            refl
+            refl
+      lem i =
+          (λ j → comp
+            (λ k → P (push (push a (i ∧ k)) j) .fst)
+            (λ k → λ {(i = i0) →
+              transp (λ k → fst (P (push (inl (f (pt A))) (j ∧ k))))
+                     (~ j) (d (inl tt))
+                    ; (i = i1) → d (push (push tt k) j)
+                    ; (j = i0) → d (inl tt)
+                    ; (j = i1) →
+              transp (λ k → fst (P (push (inl (f (pt A)))
+                                      (i ∨ k)))) i
+                       (d (push (inl (pt A)) i))})
+                  (transp (λ k → fst (P (push (inl (f (snd A)))
+                                          ((i ∨ k) ∧ j))))
+                          (i ∨ ~ j) (d (push (inl (snd A)) (i ∧ j)))))
+        ▷ sym (gₗ≡gᵣ (pt A) (~ i))
+
+    sec : r ∘ ⋀→idfun' A C f ≡ d
+    sec = funExt
+      (⋀-fun≡Dep (r ∘ (⋀→idfun' A C f)) d
+        refl
+        (λ x → gₗ (fst x) (snd x))
+        (λ a i j → hcomp (λ k →
+          λ {(i = i0) → cong (λ x → r (⋀→idfun' A C f x))
+                              (push (inl a)) j
+           ; (i = i1) → transp (λ r → fst (P (push (inl (f a))
+                                              (j ∧ (r ∨ k)))))
+                                (~ j ∨ k) (d (push (inl a) (j ∧ k)))
+           ; (j = i0) → d (inl tt)
+           ; (j = i1) → gₗ≡gᵣ a (~ k) i})
+           (doubleWhiskFiller refl
+             (λ j → transp (λ k → fst (P (push (inl (f a)) (j ∧ k))))
+                            (~ j) (d (inl tt)))
+                (sym (gᵣ (f a))) (~ i) j))
+        (λ a i j → hcomp (λ k →
+          λ {(i = i1) → d (push (inr a) j)
+           ; (j = i0) → d (inl tt)
+           ; (j = i1) → gₗ (pt A) a (i ∨ ~ k)})
+          (d (push (inr a) j))))
+
+isConnected⋀→ : {A B C D : Pointed ℓ} (nf ng nC nB : ℕ)
+  → isConnected nC (fst C)
+  → isConnected nB (fst B)
+  → (f : A →∙ B) (g : C →∙ D)
+  → isConnectedFun nf (fst f)
+  → isConnectedFun ng (fst g)
+  → isConnectedFun (min (predℕ (nC +  nf)) (predℕ (nB + ng))) (f ⋀→ g)
+isConnected⋀→ nf ng nC nB cC cD f g cf cg =
+  subst (isConnectedFun (min (predℕ (nC + nf)) (predℕ (nB + ng))))
+     (sym (cong fst (⋀→∙-comp f (idfun∙ _) (idfun∙ _) g))
+     ∙ funExt (λ x → cong₂ (λ f g → (f ⋀→ g) x) (∘∙-idʳ f) (∘∙-idˡ g)))
+     (isConnectedFunCompMin (predℕ (nC + nf)) (predℕ (nB + ng))
+       (f ⋀→ idfun∙ _) (idfun∙ _ ⋀→ g)
+       (isConnected⋀ₗ→ nf nC cC f cf)
+       (isConnected⋀ᵣ→ ng nB cD g cg))
+  where
+  isConnected⋀ₗ→' : ∀ {ℓ ℓ' ℓ''} {A : Pointed ℓ}
+    {B : Type ℓ'} {C : Pointed ℓ''} (nf nC : ℕ)
+    → isConnected nC (fst C)
+    → (f : typ A → B)
+    → isConnectedFun nf f
+    → isConnectedFun (predℕ (nC + nf)) (⋀→idfun' A C f)
+  isConnected⋀ₗ→' {A = A} {B = B'} {C = C} zero zero cC f cf =
+    λ b → tt* , (λ y i → tt*)
+  isConnected⋀ₗ→' {A = A} {B = B'} {C = C} (suc nf) zero cC f cf =
+    elim.isConnectedPrecompose (⋀→idfun' A C f) nf
+      λ P → (λ d → r P d (fst ∘ hLevQ P d) (snd (hLevQ  P d (pt C)) (Q⋆ P d)))
+      , λ d → sec P d (fst ∘ hLevQ P d) (snd (hLevQ  P d (pt C)) (Q⋆ P d))
+    where
+    module _ {ℓ} (P : (B' , f (pt A)) ⋀ C → TypeOfHLevel ℓ nf)
+                 (d : (x : _) → P (⋀→idfun' A C f x) .fst) where
+      open isConnected⋀→Lemmas {A = A} {B'} {C} f 0 (suc nf) P d public
+      hLevQ : (c' : fst C) → isOfHLevel zero (Q c')
+      hLevQ c' = isOfHLevelPrecomposeConnected zero nf
+        (λ b → P (inr (b , c'))) f (isConnectedFunSubtr nf 1 f cf)
+        (λ x → d (inr (x , c')))
+  isConnected⋀ₗ→' {A = A} {B = B'} {C = C} nf (suc nC) cC f cf =
+    elim.isConnectedPrecompose (⋀→idfun' A C f) (nC + nf)
+      λ P → (λ d → r P d (Q-full P d) (Q-fullβ P d))
+      , λ d → sec P d (Q-full P d) (Q-fullβ P d)
+    where
+    module _ {ℓ} (P : (B' , f (pt A)) ⋀ C → TypeOfHLevel ℓ (nC + nf))
+                 (d : (x : _) → P (⋀→idfun' A C f x) .fst) where
+      open isConnected⋀→Lemmas {A = A} {B'} {C} f (suc nC) nf P d public
+      hLevQ : (c' : fst C) → isOfHLevel nC (Q c')
+      hLevQ c' = isOfHLevelPrecomposeConnected nC (nf)
+                   (λ b → P (inr (b , c'))) f cf λ x → d (inr (x , c'))
+
+      Q-full = Iso.inv (elim.isIsoPrecompose (λ _ → pt C) nC
+                       (λ t → Q t , hLevQ t)
+                       (isConnectedPoint _ cC (pt C)))
+                       (λ _ → Q⋆)
+
+      Q-fullβ = elim.isIsoPrecomposeβ (λ _ → pt C) nC
+                     (λ t → Q t , hLevQ t)
+                     (isConnectedPoint _ cC (pt C))
+                     (λ _ → Q⋆) tt
+
+  isConnected⋀ₗ→ : ∀ {ℓA ℓB ℓC}
+    {A : Pointed ℓA} {B : Pointed ℓB}
+    {C : Pointed ℓC} (nf nC : ℕ)
+    → isConnected nC (fst C)
+    → (f : A →∙ B)
+    → isConnectedFun nf (fst f)
+    → isConnectedFun (predℕ (nC + nf)) (f ⋀→ idfun∙ C)
+  isConnected⋀ₗ→ {A = A} {B = B , b} {C} nf nC cC =
+    uncurry λ f p cf
+      → J (λ b p → isConnectedFun (predℕ (nC + nf)) ((f , p) ⋀→ idfun∙ C))
+          (transport (λ i → isConnectedFun (predℕ (nC + nf))
+                             (λ x → ⋀→idfun'≡⋀→idfun A {C = C} f x (~ i)))
+            (isConnected⋀ₗ→' nf nC cC f cf)) p
+
+  isConnected⋀ᵣ→ : {A B C  : Pointed ℓ} (nf nC : ℕ)
+    → isConnected nC (fst C)
+    → (f : A →∙ B)
+    → isConnectedFun nf (fst f)
+    → isConnectedFun (predℕ (nC + nf)) (idfun∙ C ⋀→ f)
+  isConnected⋀ᵣ→ {C = C} nf nC x f cf =
+    subst (isConnectedFun (predℕ (nC + nf)))
+      (sym (cong fst (⋀comm-sq' (idfun∙ _) f)))
+      (isConnectedComp ⋀comm→ ((f ⋀→ idfun∙ _) ∘ ⋀comm→)
+        (predℕ (nC + nf))
+        (isEquiv→isConnected _ (isoToIsEquiv ⋀CommIso) (predℕ (nC + nf)))
+         (isConnectedComp (f ⋀→ idfun∙ _) ⋀comm→ (predℕ (nC + nf))
+           (isConnected⋀ₗ→ nf nC x f cf)
+               (isEquiv→isConnected _ (isoToIsEquiv ⋀CommIso) _)))
+
+isConnectedUnit : (n : ℕ) → isConnected n Unit
+isConnectedUnit n = isContr→isContr∥ n isContrUnit
+
+isConnectedPoint* : ∀ (n : HLevel) {A : Type ℓ}
+  → isConnected (suc n) A
+  → (a : A) → isConnectedFun n (λ(_ : Unit* {ℓ}) → a)
+isConnectedPoint* n connA a₀ a =
+  isConnectedRetract n
+    snd (_ ,_) (λ _ → refl)
+    (isConnectedPath n connA a₀ a)
+
+isConnectedUnit* : (n : ℕ) → isConnected n (Unit* {ℓ})
+isConnectedUnit* zero = tt* , (λ _ → refl)
+isConnectedUnit* (suc n) .fst = ∣ tt* ∣
+isConnectedUnit* (suc n) .snd =
+  Trunc.elim (λ _ → isOfHLevelPath (suc n) (isOfHLevelTrunc (suc n)) _ _)
+          λ _ → refl
+
+-- connectivity facts
+connectedMin : {ℓ₁ ℓ₂ ℓ₃ : Level} (n₁ n₂ : ℕ)
+               {X : Type ℓ₁} {Y : Type ℓ₂} {Z : Type ℓ₃}
+               (f : X → Y) (g : Y → Z)
+            → isConnectedFun n₁ f → isConnectedFun n₂ g
+            → (k : ℕ) → k ≤ n₁ → k ≤ n₂
+            → isConnectedFun k (g ∘ f)
+connectedMin n₁ n₂ f g hf hg k (m₁ , p₁) (m₂ , p₂) =
+  isConnectedComp g f k
+    (isConnectedFunSubtr k m₂ g
+       (transport (λ i → isConnectedFun (p₂ (~ i)) g) hg))
+    (isConnectedFunSubtr k m₁ f
+       (transport (λ i → isConnectedFun (p₁ (~ i)) f) hf))
+
+isConnectedSuspFun∙ : {X Y : Pointed ℓ} (f : X →∙ Y) (n : HLevel)
+  → isConnectedFun n (fst f)
+  → isConnectedFun n (fst (suspFun∙ (fst f)))
+isConnectedSuspFun∙ f n con b =
+  isConnectedSubtr n 1 (isConnectedSuspFun (fst f) n con b)
+
+joinConnected' : {ℓ₁ ℓ₂ ℓ₃ : Level} (m n : ℕ)
+                 {A : Type ℓ₁} {A' : Type ℓ₂} (B : Type ℓ₃)
+                 (v : A → A')
+               → isConnectedFun m v
+               → isConnected n B
+               → isConnectedFun (m + n) (join→ (idfun B) v)
+joinConnected' m n B v hv hB =
+  transport (λ i → isConnectedFun (m + n) (join→-comm v (idfun B) i))
+            (isConnectedComp (join-commFun ∘ (join→ v (idfun B)))
+                             join-commFun
+                             (m + n)
+                             (isConnectedComp
+                                join-commFun
+                                (join→ v (idfun B))
+                                (m + n)
+                                (isEquiv→isConnected join-commFun
+                                   (isIsoToIsEquiv (IsoToIsIso join-comm))
+                                   (m + n))
+                                (joinConnected m n hv hB))
+                             (isEquiv→isConnected join-commFun
+                                (isIsoToIsEquiv (IsoToIsIso join-comm))
+                                (m + n)))
+
+isConnectedFunJoin : {ℓ' : Level} {X₁ X₂ : Type ℓ} {Y₁ Y₂ : Type ℓ'}
+    (f₁ : X₁ → Y₁) (f₂ : X₂ → Y₂)
+    (n₁ n₂ m₁ m₂ : HLevel)
+    (k : HLevel) (hk₁ : k ≤ n₁ + m₂) (hk₂ : k ≤ n₂ + m₁)
+    → isConnectedFun n₁ f₁ → isConnectedFun n₂ f₂
+    → isConnected m₁ X₁ → isConnected m₂ Y₂
+    → isConnectedFun k (join→ f₁ f₂)
+isConnectedFunJoin {ℓ} {ℓ'} f₁ f₂ n₁ n₂ m₁ m₂ k hk₁ hk₂ hf₁ hf₂ hX₁ hY₂ =
+  transport (λ i → isConnectedFun k
+                    (joinFunct (idfun _) f₂ f₁ (idfun _) (~ i)))
+            (connectedMin (n₂ + m₁) (n₁ + m₂)
+              (join→ (idfun _) f₂) (join→ f₁ (idfun _))
+              (joinConnected' n₂ m₁ _ _ hf₂ hX₁)
+              (joinConnected n₁ m₂ hf₁ hY₂)
+              k hk₂ hk₁)
+
+isConnectedJoin : {X₁ X₂ : Type ℓ} (n₁ n₂ : HLevel) (k : HLevel)
+                  (hk : k ≤ n₁ + n₂)
+                  → isConnected n₁ X₁
+                  → isConnected n₂ X₂
+                  → isConnected k (join X₁ X₂)
+isConnectedJoin {ℓ} {X₁} {X₂} n₁ n₂ k hk cX₁ cX₂ =
+  isConnectedFun→isConnected k
+    (transport (λ i → isConnectedFun k (join→Unit {X₀ = X₁} {X₁ = X₂} i))
+       (isConnectedComp (Iso.fun (joinUnit)) (join→ (λ _ → tt) (λ _ → tt))
+                        k (isEquiv→isConnected (Iso.fun (joinUnit))
+                             (isIsoToIsEquiv (IsoToIsIso joinUnit))
+                             k)
+                       (isConnectedFunJoin _ _ n₁ n₂ n₁ n₂ k hk
+                         (transport (λ i → k ≤ (+-comm n₁ n₂ i))
+                                    hk)
+                       (isConnected→isConnectedFun n₁ cX₁)
+                       (isConnected→isConnectedFun n₂ cX₂)
+                       cX₁ (isConnectedUnit n₂))))
+
+isConnected→mere-path : {X : Type ℓ} → isConnected 3 X
+                                  → (x y : X)
+                                  → ∥ x ≡ y ∥ 1
+isConnected→mere-path isCon x y =
+  Trunc.rec (isProp→isSet (isOfHLevelTrunc 1))
+      ∣_∣ (isConnectedPath 2 isCon x y .fst)
+
+isConnected→mere-path' : {X : Type ℓ} → isConnected 2 X
+                                   → (x y : X)
+                                   → ∥ x ≡ y ∥ 1
+isConnected→mere-path' isC x y =
+  Trunc.rec (isOfHLevelTrunc 1)
+      ∣_∣ (isConnectedPath 1 isC x y .fst)
+
+isConnected→isConnectedFun* : (n : ℕ) {X : Type ℓ}
+  → isConnected n X → isConnectedFun {ℓ} {ℓ} n (λ (_ : X) → tt*)
+isConnected→isConnectedFun* n isC (lift b) =
+  isConnectedRetractFromIso n
+    (Σ-cong-iso idIso λ x
+      → invIso (congIso LiftIso))
+    (isConnected→isConnectedFun n isC b)
+
+isConnectedPath^ : (m n : ℕ) (X : Pointed ℓ)
+  → isConnected (m + n) (typ X) → isConnected m (typ ((Ω^ n) X))
+isConnectedPath^ m zero X cX =
+  transport (λ i → isConnected ((+-zero m) i) (typ X)) cX
+isConnectedPath^ m (suc n) X cX =
+  isConnectedPath m
+  ( isConnectedPath^ (suc m) n X
+    (transport (λ i → isConnected ((+-suc m n) i) (typ X)) cX)) _ _
+
+isConnectedPath^' : (m n : ℕ) (X : Pointed ℓ)
+  → isConnected (m + n) (typ X) → isConnected n (typ ((Ω^ m) X))
+isConnectedPath^' m n X =
+  transport
+  (λ i → isConnected ((+-comm m n) (~ i)) (typ X)
+       → isConnected n (typ ((Ω^ m) X)))
+  (isConnectedPath^ n m X)
+
+isConnected→isConnected2Ω^ : (n : ℕ) (X : Pointed ℓ)
+  → isConnected (3 + n) (typ X) → isConnected 2 (typ ((Ω^ (1 + n)) X))
+isConnected→isConnected2Ω^ n X cX =
+  isConnectedPath 2 (isConnectedPath^ 3 n X cX) _ _

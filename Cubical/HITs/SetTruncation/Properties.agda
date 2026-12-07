@@ -20,6 +20,7 @@ open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation
   renaming (rec to pRec ; elim to pElim) hiding (elim2 ; elim3 ; rec2 ; map)
 open import Cubical.HITs.SetTruncation.Base
+open import Cubical.Data.Nat.Base using (ℕ ; zero ; suc ; _+_)
 
 private
   variable
@@ -324,3 +325,8 @@ mapFunctorial : {A B C : Type ℓ} (f : A → B) (g : B → C)
   → map g ∘ map f ≡ map (g ∘ f)
 mapFunctorial f g =
   funExt (elim (λ x → isSetPathImplicit) λ a → refl)
+
+isOfHLevelSetTrunc : {A : Type ℓ} (n : ℕ)
+  → isOfHLevel (2 + n) ∥ A ∥₂
+isOfHLevelSetTrunc zero = isSetSetTrunc
+isOfHLevelSetTrunc (suc n) = isOfHLevelSuc (suc (suc n)) (isOfHLevelSetTrunc n)

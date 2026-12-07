@@ -23,6 +23,8 @@ open import Cubical.HITs.PropositionalTruncation hiding (map)
 open import Cubical.HITs.SetTruncation renaming (rec to sRec ; elim to sElim)
 open import Cubical.Homotopy.Group.Base
 open import Cubical.Homotopy.Loopspace
+open import Cubical.Homotopy.Connected
+open import Cubical.HITs.Truncation as Trunc using (∣_∣ₕ ; PathIdTruncIso) renaming (rec to recTrunc ; elim to elimTrunc)
 
 private
   variable
@@ -370,3 +372,93 @@ WhiteheadsLemma {A = A} {B = B} {n = suc n} hA hB f hf0 hf =
                                           ( cong f p)) i)
                                   , refl))))
                           ( congWhiteheadHyp a a p k)
+
+Ω→PathEquiv→Ω→ReflEquiv' : (X : Pointed ℓ) (Y : Type ℓ) (f : typ X → Y)
+ (n : ℕ) → (y : Y) → (p : f (pt X) ≡ y)
+ → isEquiv (fst (πHom {A = X} {B = (Y , y)} n (f , p)))
+ → isEquiv (fst (πHom {A = X} {B = (Y , f (pt X))} n (f , refl)))
+Ω→PathEquiv→Ω→ReflEquiv' X Y f n y =
+  J (λ y' p → isEquiv (fst (πHom {A = X} {B = (Y , y')} n (f , p)))
+ → isEquiv (fst (πHom {A = X} {B = (Y , f (pt X))} n (f , refl))))
+   λ x → x
+
+πHomEquivPath→WhiteheadHyp : (X Y : Pointed ℓ) (f : X →∙ Y) (n : ℕ)
+ → isEquiv (fst (πHom n f))
+ → isEquiv (fst (πHom {A = (typ X , pt X)}
+                       {B = (typ Y , (fst f) (pt X))}
+                       n
+                       ((fst f) , refl)))
+πHomEquivPath→WhiteheadHyp X Y f n =
+  Ω→PathEquiv→Ω→ReflEquiv' X (typ Y) (fst f) n (pt Y) (snd f)
+
+πHomEquivPath→πHomEquivPath : (X Y : Pointed ℓ) (f : X →∙ Y) (n : ℕ)
+  {y : typ Y} (p : (fst f) (pt X) ≡ y)
+  → isEquiv (fst (πHom n f))
+  → isEquiv (fst (πHom {A = X} {B = (typ Y , y)} n ((fst f) , p)))
+πHomEquivPath→πHomEquivPath X Y f n =
+  J (λ y p → isEquiv (fst (πHom n f))
+           → isEquiv (fst (πHom {A = X} {B = (typ Y , y)} n ((fst f) , p))))
+    (πHomEquivPath→WhiteheadHyp X Y f n)
+
+ΩPathEquiv→ReflEquiv' : {A B : Type ℓ} {a : A}
+                         (f : A → B)
+                         {b : B} (p : f a ≡ b)
+                      → isEquiv (fst (Ω→ {A = (A , a)} {B = (B , b)} (f , p)))
+                      → isEquiv
+                           (fst (Ω→ {A = (A , a)} {B = (B , f a)} (f , refl)))
+ΩPathEquiv→ReflEquiv' {A = A} {B = B} {a = a} f =
+  J (λ b p → isEquiv (fst (Ω→ {A = (A , a)} {B = (B , b)} (f , p)))
+           → isEquiv (fst (Ω→ {A = (A , a)} {B = (B , f a)} (f , refl))))
+    λ x → x
+
+ΩEquiv→Equiv' : {A B : Type ℓ} {a : A}
+                 (cA : isConnected 2 A)
+                 (f : A → B)
+                 (hf0 : isEquiv (map f))
+                 {b : B} (p : f a ≡ b)
+              → isEquiv (fst (Ω→ {A = (A , a)} {B = (B , b)} (f , p)))
+              → isEquiv f
+ΩEquiv→Equiv' {A = A} {B = B} {a = a} cA f hf0 p hfΩ =
+  ΩEquiv→Equiv f hf0
+    (λ a' → recTrunc (isPropIsEquiv _)
+                      (J (λ a'' p → isEquiv (fst (Ω→ {A = (A , a'')}
+                                                  {B = (B , f a'')}
+                                                  (f , refl))))
+                         (ΩPathEquiv→ReflEquiv' f p hfΩ))
+                      (isConnected→mere-path' cA a a'))
+
+Homogeneity→WhiteheadAux : (X Y : Pointed ℓ) (f : X →∙ Y)
+  → (∀ (n : ℕ)
+      → isEquiv (fst (πHom {A = X} {B = (typ Y , (fst f) (pt X))} n
+                            (fst f , refl))))
+  → ∀ (x : typ X) (p : pt X ≡ x)
+  → (∀ (n : ℕ)
+      → isEquiv (fst (πHom {A = (typ X , x)} {B = (typ Y , (fst f) x)} n
+                            (fst f , refl))))
+Homogeneity→WhiteheadAux X Y f hf x =
+  J (λ x p → ∀ (n : ℕ)
+           → isEquiv (fst (πHom {A = (typ X , x)} {B = (typ Y , (fst f) x)} n
+                                 (fst f , refl))))
+    hf
+
+Homogeneity→WhiteheadHyp : (X Y : Pointed ℓ) (f : X →∙ Y)
+  (HX : isConnected 2 (typ X))
+  → (∀ (n : ℕ) → isEquiv (fst (πHom n f)))
+  → (∀ (x : typ X) (n : ℕ)
+        → isEquiv
+           ( fst (πHom { A = (typ X , x)}
+                       { B = (typ Y , ((fst f) x))}
+                       ( n)
+                       ( (fst f) , refl))))
+Homogeneity→WhiteheadHyp X Y f HX eqf x =
+  elimTrunc {A = pt X ≡ x} {n = 1}
+            {B = λ _ → (∀ (n : ℕ)
+                  → isEquiv
+                     ( fst (πHom { A = (typ X , x)}
+                                 { B = (typ Y , ((fst f) x))}
+                                 ( n)
+                                 ( (fst f) , refl))))}
+            (λ _ → isPropΠ (λ _ → isPropIsEquiv _))
+            (Homogeneity→WhiteheadAux X Y f
+            (λ n → πHomEquivPath→WhiteheadHyp X Y f n (eqf n)) x)
+            (Iso.fun (PathIdTruncIso 1) (((snd HX) ∣ pt X ∣ₕ) ⁻¹ ∙ (snd HX) ∣ x ∣ₕ))

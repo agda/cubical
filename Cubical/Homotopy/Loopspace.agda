@@ -18,7 +18,9 @@ open import Cubical.Functions.Morphism
 open import Cubical.Functions.Fibration
 
 open import Cubical.Data.Nat
+open import Cubical.Data.Nat.Order using (_≥_)
 open import Cubical.Data.Sigma
+open import Cubical.Data.Bool.Base using (true ; false ; if_then_else_)
 
 open import Cubical.HITs.SetTruncation
 open import Cubical.HITs.Truncation hiding (elim2) renaming (rec to trRec)
@@ -537,3 +539,70 @@ module _ {ℓ} {B C : Type ℓ} (b₀ : B) (π : B → C) where
       -- splitting and splitting∙ agrees
       splitting-typ : cong typ splitting∙ ≡ splitting
       splitting-typ = congFunct typ presplit twisted∙
+
+private
+  variable
+    ℓ : Level
+
+-- Corollary 7.3.13 in the HoTT book
+ΩOfHLevelTrunc : (X : Pointed ℓ) (n : ℕ)
+  → Ω (hLevelTrunc∙ (1 + n) X) ≡ hLevelTrunc∙ n (Ω X)
+ΩOfHLevelTrunc X 0 = ua∙ (isoToEquiv (PathIdTruncIso 0)) refl
+ΩOfHLevelTrunc X (suc n) =
+  ua∙
+  ( isoToEquiv (PathIdTruncIso (suc n)))
+  ( cong ∣_∣ₕ (transportRefl refl))
+
+ΩOfContrIsContr : (X : Pointed ℓ)
+  → isContr (typ X) → isContr (typ (Ω X))
+ΩOfContrIsContr X cntrX = isOfHLevelPath 0 cntrX (pt X) (pt X)
+
+-- Abelian homotopy groups of truncated spaces
+Ω^OfHLevelTrunc : (X : Pointed ℓ) (n : ℕ)
+  → isContr (typ ((Ω^ n) (hLevelTrunc∙ (1 + n) X)))
+Ω^OfHLevelTrunc X zero =
+  ∣ pt X ∣ₕ
+  , (λ y → ( spoke (λ p → if p then ∣ pt X ∣ₕ else y) true) ⁻¹
+            ∙ spoke (λ p → if p then ∣ pt X ∣ₕ else y) false)
+Ω^OfHLevelTrunc X (suc n) =
+  transport
+  ( sym (λ i → isContr (typ ( ( flipΩPath n
+                               ∙ cong (Ω^ n) (ΩOfHLevelTrunc X (1 + n)))
+                               i))))
+  ( Ω^OfHLevelTrunc (Ω X) n)
+
+Ω^OfHLevelTrunc+ : (X : Pointed ℓ) (n k : ℕ)
+  → isContr (typ ((Ω^ (k + n)) (hLevelTrunc∙ (1 + n) X)))
+Ω^OfHLevelTrunc+ X n zero = Ω^OfHLevelTrunc X n
+Ω^OfHLevelTrunc+ X n (suc k) =
+  ΩOfContrIsContr
+  ( (Ω^ (k + n)) (hLevelTrunc∙ (1 + n) X))
+  ( Ω^OfHLevelTrunc+ X n k)
+
+Ω^OfHLevelTrunc' : (X : Pointed ℓ) (n k : ℕ) → k ≥ n
+  → isContr (typ ((Ω^ k) (hLevelTrunc∙ (1 + n) X)))
+Ω^OfHLevelTrunc' X n k (x , p) =
+ transport
+ ( λ i → isContr (typ ((Ω^ (p i)) (hLevelTrunc∙ (suc n) X))))
+ ( Ω^OfHLevelTrunc+ X n x)
+
+isOfHLevelΩ^ : {B : Pointed ℓ} (m n : ℕ)
+        → isOfHLevel (m + n) (typ B)
+        → isOfHLevel n (typ ((Ω^ m) B))
+isOfHLevelΩ^ zero n hB = hB
+isOfHLevelΩ^ (suc zero) n hB = isOfHLevelPath' n hB _ _
+isOfHLevelΩ^ {B = B} (suc (suc m)) n hB =
+ isOfHLevelΩ^ 1 n (isOfHLevelΩ^ (suc m) (suc n)
+  (transport (λ i → isOfHLevel (suc (sym (+-suc m n) i)) (typ B)) hB))
+
+isOfHLevel→isOfHLevelΩ^ : (A : Pointed ℓ) (n m : ℕ) → isOfHLevel n (typ A)
+  → isOfHLevel n (typ ((Ω^ m) A))
+isOfHLevel→isOfHLevelΩ^ A n zero hA = hA
+isOfHLevel→isOfHLevelΩ^ A n (suc m) hA =
+  isOfHLevelPath n (isOfHLevel→isOfHLevelΩ^ A n m hA) _ _
+
+isOfHLevel→isPropΩ^ : (A : Pointed ℓ) (n : ℕ)
+  → isOfHLevel (1 + n) (typ A) → isProp (typ ((Ω^ n) A))
+isOfHLevel→isPropΩ^ A n hA =
+  isOfHLevelΩ^ {B = A} n 1
+  (transport (λ i → isOfHLevel ((+-comm 1 n) i) (typ A)) hA)

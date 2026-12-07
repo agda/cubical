@@ -832,3 +832,12 @@ module _ {ℓ ℓ' : Level} (P : Type ℓ → Type ℓ') (P1 : P Unit*) (P0 : P 
   -- main result
   elimPropFinCW : (B : finCW ℓ) → isProp (P (fst B)) → P (fst B)
   elimPropFinCW (B , Bstr) isp = PT.rec isp (elimPropFinCWFun B) Bstr
+
+private
+  variable
+    ℓ : Level
+
+isFinCW→isFinCWPushout : {X Y Z : Type ℓ} (f : X → Y) (g : X → Z)
+  → isFinCW X → isFinCW Y → isFinCW Z → isFinCW (Pushout f g)
+isFinCW→isFinCWPushout f g cwX cwY cwZ =
+  isFinCWPushout (_ , cwX) (_ , cwY) (_ , cwZ) f g

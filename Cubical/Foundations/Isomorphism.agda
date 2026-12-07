@@ -236,3 +236,25 @@ transportIsoToPath f x = transportRefl _
 
 transportIsoToPath⁻ : (f : Iso A B) (x : B) → transport (sym (isoToPath f)) x ≡ f .inv x
 transportIsoToPath⁻ f x = cong (f .inv) (transportRefl _)
+
+isIsoCancelRight : {X Y Z : Type ℓ} (f : X → Y) (g : Y → Z)
+  → isIso f → isIso (g ∘ f) → isIso g
+fst (isIsoCancelRight f g (invf , secf , retf) (invgf , secgf , retgf)) =
+  f ∘ invgf
+fst (snd (isIsoCancelRight f g (invf , secf , retf) (invgf , secgf , retgf))) z =
+  secgf z
+snd (snd (isIsoCancelRight f g (invf , secf , retf) (invgf , secgf , retgf))) y =
+  cong (λ y' → f (invgf (g y'))) (secf y ⁻¹)
+  ∙ cong (λ x → f x) (retgf (invf y))
+  ∙ secf y
+
+isIsoComp : {X Y Z : Type ℓ} (f : X → Y) (g : Y → Z)
+  → isIso g → isIso f → isIso (g ∘ f)
+fst (isIsoComp f g (invg , secg , retg) (invf , secf , retf)) =
+  invf ∘ invg
+fst (snd (isIsoComp f g (invg , secg , retg) (invf , secf , retf))) z =
+  cong g (secf (invg z))
+  ∙ secg z
+snd (snd (isIsoComp f g (invg , secg , retg) (invf , secf , retf))) x =
+  cong invf (retg (f x))
+  ∙ retf x

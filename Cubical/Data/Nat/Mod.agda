@@ -586,3 +586,7 @@ private
 
   test₁ : ((11 + (10 mod 3)) mod 3) ≡ 0
   test₁ = refl
+
+0mod : (n : ℕ) → zero mod n ≡ 0
+0mod zero = refl
+0mod (suc n) = refl

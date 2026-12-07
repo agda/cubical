@@ -482,3 +482,6 @@ cellMapSˢᵏᵉˡ∙Π X n x₀ faprx gaprx =
           ∙ transportRefl _)
       ∙ funExt⁻ (cong fst (∙Π∘∙ n faprx gaprx (incl∙ X x₀))) x
   ... | gt x = ⊥.rec (<ᵗ-irrefl x)
+
+isFinCWSn : {n : ℕ} → isFinCW (S₊ n)
+isFinCWSn {n = n} = Sᶠⁱⁿᶜʷ n .snd

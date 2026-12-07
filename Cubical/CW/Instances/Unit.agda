@@ -56,3 +56,10 @@ snd (finCWUnit* ℓ) = ∣ hasFinCWskelUnit* ∣₁
 finCWUnit : finCW ℓ-zero
 fst finCWUnit = Unit
 snd finCWUnit = subst isFinCW (sym (ua Unit≃Unit*)) ∣ hasFinCWskelUnit* ∣₁
+
+private
+  variable
+    ℓ : Level
+
+isFinCWUnit : isFinCW (Unit* {ℓ = ℓ})
+isFinCWUnit = finCWUnit* _ .snd

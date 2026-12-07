@@ -29,6 +29,7 @@ open import Cubical.Relation.Nullary
 open import Cubical.Induction.WellFounded
 
 open import Cubical.Algebra.AbGroup.Base
+open import Cubical.Data.FinData.Properties using (flast')
 
 private
  variable
@@ -1032,3 +1033,46 @@ Fin≠Fin {n = suc n} {m = suc m} p q =
 
   help : Iso (Fin 1 ⊎ Fin n) (Fin 1 ⊎ Fin m)
   help = compIso Iso-Fin1⊎Fin-FinSuc (compIso q^ (invIso Iso-Fin1⊎Fin-FinSuc))
+
+elimFin-altβ : ∀ {ℓ} {m : ℕ} {A : Fin (suc m) → Type ℓ}
+                 (min : A fzero)
+                 (f : (x : Fin m) → A (fsuc x))
+              → ((elimFin-alt {A = A} min f fzero ≡ min))
+               × ((x : Fin m) → elimFin-alt {A = A} min f (fsuc x) ≡ f x)
+elimFin-altβ {m = zero} min f = refl , λ()
+elimFin-altβ {m = suc m} min f = refl , λ _ → refl
+
+-- iso preserves flast
+FinData→Fin-flast : {n : ℕ} → FinData→Fin (suc n) flast' ≡ flast
+FinData→Fin-flast {n = zero} = refl
+FinData→Fin-flast {n = suc n} = cong fsuc (FinData→Fin-flast {n})
+
+-- FinData→Fin commutes with injectSuc
+injectSuc-fsuc : {n : ℕ} (w : Fin n)
+  → injectSuc (fsuc {k = n} w) ≡ fsuc {k = suc n} (injectSuc w)
+injectSuc-fsuc (zero , t) = refl
+injectSuc-fsuc {n = suc n} (suc s , t) = refl
+
+injectSuc-FinData→Fin : {n : ℕ} (w : FinData n)
+  → injectSuc (FinData→Fin n w) ≡ FinData→Fin (suc n) (weakenFin w)
+injectSuc-FinData→Fin {n = .(suc _)} zero = refl
+injectSuc-FinData→Fin {n = .(suc _)} (suc w) =
+    injectSuc-fsuc (FinData→Fin _ w)
+  ∙ cong fsuc (injectSuc-FinData→Fin w)
+
+-- commutativity double applications of sumFin
+sumFinGenSwap : ∀ {ℓ} {A : Type ℓ} {n m : ℕ}
+  → (_+_ : A → A → A) (0A : A) (F : Fin n → Fin m → A)
+  → (rUnit : (x : A) → (x + 0A) ≡ x)
+  → (comm : (x y : A) → (x + y) ≡ (y + x))
+  → (assoc : ((x y z : A) → (x + (y + z)) ≡ ((x + y) + z)))
+  → sumFinGen {n = n} _+_ 0A (λ x → sumFinGen {n = m} _+_ 0A (F x))
+   ≡ sumFinGen {n = m} _+_ 0A (λ y → sumFinGen {n = n} _+_ 0A (λ x → F x y))
+sumFinGenSwap {n = zero} {m} _+_ 0A F rUnit comm as =
+  sym (sumFinGen0 _+_ 0A rUnit m (λ _ → 0A) λ _ → refl)
+sumFinGenSwap {n = suc n} {m} _+_ 0A F rUnit comm as =
+  cong (sumFinGen {n = m} _+_ 0A (F (flast {n})) +_)
+       (sumFinGenSwap {n = n} {m} _+_ 0A (F ∘ injectSuc) rUnit comm as)
+  ∙ sym (sumFinGenHom _+_ 0A rUnit comm as m
+          (F flast)
+          (λ y → sumFinGen {n = n} _+_ 0A (λ x → F (injectSuc x) y)))

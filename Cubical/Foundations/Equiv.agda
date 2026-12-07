@@ -344,3 +344,9 @@ isEquiv≃isEquiv' : (f : A → B) → isEquiv f ≃ isEquiv' f
 isEquiv≃isEquiv' f = isoToEquiv (isEquiv-isEquiv'-Iso f)
 
 -- The fact that funExt is an equivalence can be found in Cubical.Functions.FunExtEquiv
+
+isIso→isEquiv : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} {f : A → B} → isIso f → isEquiv f
+isIso→isEquiv hf = isoToIsEquiv (isIsoToIso hf)
+
+isEquiv→isIso : ∀ {ℓ ℓ'} {A : Type ℓ} {B : Type ℓ'} {f : A → B} → isEquiv f → isIso f
+isEquiv→isIso {f = f} hf = IsoToIsIso (equivToIso (f , hf))

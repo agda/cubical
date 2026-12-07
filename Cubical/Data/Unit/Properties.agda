@@ -149,3 +149,19 @@ Unit≢⊥ Unit≡⊥ = ⊥-elim {A = λ _ → ⊥} (transport Unit≡⊥ tt)
 
 Unit*≢⊥* : ¬ (Unit* {ℓ} :> Type ℓ) ≡ (⊥* {ℓ} :> Type ℓ)
 Unit*≢⊥* Unit≡⊥ = ⊥*-elim {A = λ _ → ⊥} (transport Unit≡⊥ (lift tt))
+
+UnitMapEquiv : (F : Unit* {ℓ} → Unit* {ℓ}) → isEquiv F
+fst (equiv-proof (UnitMapEquiv F) tt*) = tt* , refl
+snd (equiv-proof (UnitMapEquiv F) tt*) (tt* , _) = refl
+
+UnitMapEquivTransp : (G H : Type ℓ) → G ≡ Unit* → H ≡ Unit*
+  → ∀ (h : G → H) → isEquiv h
+UnitMapEquivTransp G H GUnit HUnit =
+  transport (λ i → ((h : (GUnit (~ i)) → (HUnit (~ i))) → isEquiv h))
+            UnitMapEquiv
+
+singl'IsoUnit : {A : Type ℓ} (a : A) → Iso (Σ[ a' ∈ A ] a' ≡ a) (Unit)
+Iso.fun (singl'IsoUnit a) = λ _ → tt
+Iso.inv (singl'IsoUnit a) = λ _ → (a , refl)
+Iso.sec (singl'IsoUnit a) = λ _ → refl
+Iso.ret (singl'IsoUnit a) = λ p → J (λ a' q → Iso.inv (singl'IsoUnit a) (Iso.fun (singl'IsoUnit a) (a' , (sym q))) ≡ (a' , (sym q))) refl (sym (snd p))

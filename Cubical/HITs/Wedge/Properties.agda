@@ -765,3 +765,34 @@ ret (Iso-⋁genFinSuc-⋁genFin⋁ {n = suc n}) (inr ((suc x , w) , t)) i =
   inr ((suc x , w) , t)
 ret Iso-⋁genFinSuc-⋁genFin⋁ (push (zero , w) i) j = push (0 , w) i
 ret (Iso-⋁genFinSuc-⋁genFin⋁ {n = suc n}) (push (suc x , w) i) = refl
+
+⋁Iso : ∀ {ℓ ℓ' ℓ'' ℓ'''} {A : Pointed ℓ} {B : Pointed ℓ'}
+  {C : Pointed ℓ''} {D : Pointed ℓ'''} (e : A ≃∙ C) (e' : B ≃∙ D)
+  → Iso (A ⋁ B) (C ⋁ D)
+⋁Iso e e' = pushoutIso _ _ _ _
+  (idEquiv Unit) (fst e) (fst e')
+    (funExt (λ x → snd e))
+    (funExt (λ x → snd e'))
+
+Iso-⋁Susp-Susp⋁ : ∀ {ℓ ℓ'} {A : Pointed ℓ} {B : Pointed ℓ'}
+  → Iso (Susp (A ⋁ B)) (Susp∙ (typ A) ⋁ Susp∙ (typ B))
+Iso-⋁Susp-Susp⋁ {A = A} {B} =
+  compIso SuspCommPushoutIso
+    (pushoutIso _ _ _ _
+      (isoToEquiv (invIso UnitIsoSuspUnit)) (idEquiv _) (idEquiv _)
+      (funExt (λ { north → refl ; south → sym (merid (pt A))
+                ; (merid a i) j → merid (pt A) (~ j ∧ i)}))
+      (funExt (λ { north → refl ; south → sym (merid (pt B))
+                ; (merid a i) j → merid (pt B) (~ j ∧ i)})))
+
+⋁Susp≃∙Susp⋁ : (X Y : Pointed ℓ)
+  → Susp∙ (X ⋁ Y) ≃∙ (Susp∙ (typ X) ⋁∙ₗ Susp∙ (typ Y))
+⋁Susp≃∙Susp⋁ X Y .fst = isoToEquiv Iso-⋁Susp-Susp⋁
+⋁Susp≃∙Susp⋁ X Y .snd = refl
+
+⋁Susp^≃∙Susp^⋁ : (X Y : Pointed ℓ) (n : ℕ)
+  → Susp∙^ n (X ⋁∙ₗ Y) ≃∙ (Susp∙^ n X ⋁∙ₗ Susp∙^ n Y)
+⋁Susp^≃∙Susp^⋁ X Y zero = idEquiv∙ _
+⋁Susp^≃∙Susp^⋁ X Y (suc n) =
+  compEquiv∙ (Susp^Equiv∙ n (⋁Susp≃∙Susp⋁ X Y))
+             (⋁Susp^≃∙Susp^⋁ (Susp∙ (typ X)) (Susp∙ (typ Y)) n)

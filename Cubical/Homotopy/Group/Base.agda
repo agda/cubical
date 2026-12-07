@@ -31,6 +31,7 @@ open import Cubical.HITs.S3
 
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat
+open import Cubical.Data.Nat.Order as ℕ using (≤-+ˡ ; ≤-trans ; ≤-sucℕ)
 open import Cubical.Data.Bool
 open import Cubical.Data.Unit
 
@@ -40,6 +41,9 @@ open import Cubical.Algebra.Group.MorphismProperties
 open import Cubical.Algebra.Group.GroupPath
 open import Cubical.Algebra.Semigroup
 open import Cubical.Algebra.Monoid
+open import Cubical.Algebra.AbGroup.Base
+open import Cubical.Algebra.AbGroup.Instances.Unit
+open import Cubical.Algebra.Group.Instances.Unit
 
 open Iso
 open IsGroup
@@ -1204,3 +1208,80 @@ sphereFunIso (suc n) = ΩSuspAdjointIso
       (cong (Iso.fun (sphereFunIso (suc n)) g .fst) (σS a)) i i₁
   snd (lem2 zero f g i) j = lem (snd h) j i
   snd (lem2 (suc n) f g i) j = lem (snd h) j i
+
+private
+  variable
+    ℓ : Level
+
+GrIso-πΩ^-π : ∀ {ℓ} {A : Pointed ℓ} (n m : ℕ)
+          → GroupIso (πGr n ((Ω^ m) A)) (πGr (m + n) A)
+GrIso-πΩ^-π n zero = idGroupIso
+GrIso-πΩ^-π {A = A} n (suc m) =
+  compGroupIso (GroupEquiv→GroupIso (πIso (isoToEquiv (flipΩIso m) , lem m) n))
+    (compGroupIso (GrIso-πΩ^-π n m)
+      (GrIso-πΩ-π (m + n)))
+  where
+  lem : (m : ℕ) → Iso.fun (flipΩIso {A = A} m) refl ≡ pt ((Ω^ m) (Ω A))
+  lem zero = transportRefl refl
+  lem (suc m) = flipΩrefl m
+
+-- πAb n A = πₙ₊₂(A), as an abelian group
+πAb : (n : ℕ) (A : Pointed ℓ) → AbGroup ℓ
+πAb n A = Group→AbGroup (πGr (1 + n) A) (π-comm n)
+
+πAbOfHLevelTrunc : (X : Pointed ℓ) (n k : ℕ) → k ℕ.≥ n
+  → AbGroupEquiv {ℓ} {ℓ} (πAb k (hLevelTrunc∙ (3 + n) X)) UnitAbGroup
+πAbOfHLevelTrunc X n k p =
+  UnitAbGroupEquiv
+  ( πAb k (hLevelTrunc∙ _ X))
+  ( compGroupEquiv
+    ( contrGroupEquivUnit
+      ( isContr→isContrSetTrunc
+        ( Ω^OfHLevelTrunc' X (2 + n) (2 + k) (≤-+ˡ p))))
+    ( UnitGroupEquivUnit))
+
+πAbOfHLevelTrunc' : (X : Pointed ℓ) (n k : ℕ) → k ℕ.≥ n
+  → AbGroupEquiv {ℓ} {ℓ} (πAb (suc k) (hLevelTrunc∙ (3 + n) X)) UnitAbGroup
+πAbOfHLevelTrunc' X n k p =
+  πAbOfHLevelTrunc X n (1 + k) (≤-trans p ≤-sucℕ)
+
+1TypHomGr : (X : Pointed ℓ) → isOfHLevel 3 (typ X) → Group ℓ
+fst (1TypHomGr X hX) = fst (Ω X)
+GroupStr.1g (snd (1TypHomGr X hX)) = refl
+GroupStr._·_ (snd (1TypHomGr X hX)) = _∙_
+GroupStr.inv (snd (1TypHomGr X hX)) = _⁻¹
+IsSemigroup.is-set
+  (IsMonoid.isSemigroup
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))))) = isOfHLevelPath' 2 hX (pt X) (pt X)
+IsSemigroup.·Assoc
+  (IsMonoid.isSemigroup
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))))) = λ x y z → ∙assoc x y z
+IsMonoid.·IdR
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX)))) = λ x → (rUnit x) ⁻¹
+IsMonoid.·IdL
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX)))) = λ x → (lUnit x) ⁻¹
+IsGroup.·InvR
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))) = rCancel'
+IsGroup.·InvL
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))) = lCancel
+
+1TypHomGr≃πGr : (X : Pointed ℓ) (hX : isOfHLevel 3 (typ X))
+  → GroupEquiv (πGr 0 X) (1TypHomGr X hX)
+fst (1TypHomGr≃πGr X hX) =
+  setTrunc≃Trunc2
+  ∙ₑ truncIdempotent≃ 2 (isOfHLevelPath' 2 hX (pt X) (pt X))
+IsGroupHom.pres· (snd (1TypHomGr≃πGr X hX)) p q =
+  TruncIsosRespectComp (typ X) hX (pt X) (pt X) p (pt X) q
+IsGroupHom.pres1 (snd (1TypHomGr≃πGr X hX)) = refl
+IsGroupHom.presinv (snd (1TypHomGr≃πGr X hX)) =
+  TruncIsosRespectInv (typ X) hX (pt X) (pt X)

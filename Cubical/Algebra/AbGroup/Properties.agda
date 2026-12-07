@@ -2,6 +2,7 @@ module Cubical.Algebra.AbGroup.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
+open import Cubical.Foundations.Isomorphism using (isoToEquiv)
 
 open import Cubical.Algebra.AbGroup.Base
 open import Cubical.Algebra.Group
@@ -17,6 +18,7 @@ open import Cubical.Data.Int using (ℤ ; pos ; negsuc)
 open import Cubical.Data.Nat hiding (_+_)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Fin hiding (_/_)
+import Cubical.HITs.PropositionalTruncation as PT
 
 private variable
   ℓ ℓ' : Level
@@ -69,6 +71,31 @@ G /Im ϕ =
   _/'_ : {H : Group ℓ} (G : AbGroup ℓ) (ϕ : GroupHom H (AbGroup→Group G)) → Group ℓ
   G /' ϕ = AbGroup→Group G
           / (imSubgroup ϕ , isNormalIm ϕ λ _ _ → AbGroupStr.+Comm (snd G) _ _)
+
+-- Elimination principle for G /Im ϕ
+/ImElim : ∀ {ℓ ℓ'} {G : Group ℓ} {H : AbGroup ℓ} {R : Group ℓ'}
+  (ϕ : GroupHom G (AbGroup→Group H))
+  (f : GroupHom (AbGroup→Group H) R)
+  → compGroupHom ϕ f ≡ trivGroupHom
+  → GroupHom (AbGroup→Group (H /Im ϕ)) R
+fst (/ImElim {H = H} {R = R} ϕ f p) =
+  SQ.rec (GroupStr.is-set (snd R)) (fst f)
+    λ x y → PT.rec (GroupStr.is-set (snd R) _ _)
+      λ {(g , q) → sym (GroupStr.·IdR (snd R) (fst f x))
+         ∙ cong₂ (GroupStr._·_ (snd R)) refl
+                 (sym ((GroupStr.·InvL (snd R)) (fst f y)))
+         ∙ GroupStr.·Assoc (snd R) (fst f x) _ (fst f y)
+         ∙ cong₂ (GroupStr._·_ (snd R))
+            (cong₂ (GroupStr._·_ (snd R)) refl
+              (sym (IsGroupHom.presinv (snd f) y))
+            ∙ sym (IsGroupHom.pres· (snd f) x (AbGroupStr.-_ (snd H) y))) refl
+        ∙ sym (cong (λ s → GroupStr._·_ (snd R) s (fst f y))
+                    (sym (funExt⁻ (cong fst p) g) ∙ cong (fst f) q))
+        ∙ (GroupStr.·IdL (snd R)) (fst f y)}
+snd (/ImElim {H = H} {R = R}  ϕ f p) =
+  makeIsGroupHom
+    (SQ.elimProp2 (λ _ _ → GroupStr.is-set (snd R) _ _)
+    (IsGroupHom.pres· (snd f)))
 
 
 -- ℤ-multiplication defines a homomorphism for abelian groups
@@ -137,3 +164,6 @@ sumFinG-neg (suc n) {A} f =
   -A = AbGroupStr.-_ (snd A)
   0A = AbGroupStr.0g (snd A)
   compA = AbGroupStr._+_ (snd A)
+
+AbGroupIso→AbGroupEquiv : {G : AbGroup ℓ} {H : AbGroup ℓ'} → AbGroupIso G H → AbGroupEquiv G H
+AbGroupIso→AbGroupEquiv (e , h) = isoToEquiv e , h

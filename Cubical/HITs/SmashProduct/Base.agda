@@ -1285,3 +1285,79 @@ module _ {ℓ ℓ' : Level} {A : Pointed ℓ} {B : Pointed ℓ'} where
     main y north = push (inr y)
     main y south = push (inr y) ∙ λ i → inr (merid (pt A) i , y)
     main y (merid a i) j = filler a y i j i1
+
+private
+  variable
+    ℓ'' : Level
+
+Iso-Smash-⋀ : {A : Pointed ℓ} {B : Pointed ℓ'}
+  → Iso (Smash A B) (A ⋀ B)
+Iso-Smash-⋀ .Iso.fun = Smash→⋀
+Iso-Smash-⋀ .Iso.inv = ⋀→Smash
+Iso-Smash-⋀ {A = A} {B = B} .Iso.sec x =
+  ⋀-fun≡ (Smash→⋀ ∘ ⋀→Smash) (idfun _)
+    refl
+    (λ _ → refl)
+    (λ a i j → push (inl a) i)
+    (λ x → flipSquare
+            (cong-∙∙ Smash→⋀
+              (sym (gluel (pt A))) (gluer (pt B)) (sym (gluer x))
+            ∙ doubleCompPath≡compPath _ _ _
+            ∙ assoc _ _ _
+            ∙ cong₂ _∙_ (cong₂ _∙_ (λ j i → push (push tt j) i) refl
+                       ∙ rCancel (push (inr (pt B)))) refl
+            ∙ sym (lUnit (push (inr x))))) x
+Iso-Smash-⋀ .Iso.ret basel = refl
+Iso-Smash-⋀ {A = A} {B = B} .Iso.ret baser =
+  sym (gluel (pt A)) ∙' gluer (pt B)
+Iso-Smash-⋀ .Iso.ret (proj x y) = refl
+Iso-Smash-⋀ .Iso.ret (gluel a i) = refl
+Iso-Smash-⋀ {A = A} {B = B} .Iso.ret (gluer b i) j =
+  hcomp (λ k → λ {(i = i0) → gluer b (~ k)
+                 ; (j = i0) → doubleCompPath-filler
+                                (sym (gluel (pt A)))
+                                (gluer (pt B)) (sym (gluer b)) k (~ i)
+                 ; (j = i1) → gluer b (i ∨ ~ k)})
+        (gluer (pt B) (~ i ∨ j))
+
+⋀-fun≡Dep : {A : Pointed ℓ} {B : Pointed ℓ'} {C : A ⋀ B → Type ℓ''}
+  → (f g : (x : A ⋀ B) → C x)
+  → (p : f (inl tt) ≡ g (inl tt))
+  → (h : (x : _) → f (inr x) ≡ g (inr x))
+  → ((a : fst A) → SquareP (λ i j → C (push (inl a) j))
+                            (cong f (push (inl a)))
+                            (cong g (push (inl a)))
+                            p (h (a , (pt B))))
+  → ((b : fst B) → SquareP (λ i j → C (push (inr b) j))
+                            (cong f (push (inr b)))
+                            (cong g (push (inr b)))
+                            p (h ((pt A) , b)))
+  → (x : _) → f x ≡ g x
+⋀-fun≡Dep {A = A} {B} {C} f g p h pl pr x i =
+  comp (λ k → C (Iso.sec Iso-Smash-⋀ x k))
+       (λ k → λ {(i = i0) → f (Iso.sec Iso-Smash-⋀ x k)
+                ; (i = i1) → g (Iso.sec Iso-Smash-⋀ x k)})
+       (lem (⋀→Smash x) i)
+  where
+  lem : (x : Smash A B) → f (Smash→⋀ x) ≡ g (Smash→⋀ x)
+  lem basel = p
+  lem baser = p
+  lem (proj x y) = h (x , y)
+  lem (gluel a i) j = pl a j (~ i)
+  lem (gluer b i) j = pr b j (~ i)
+
+Susp^⋀≃∙⋀Susp^ : (A B : Pointed ℓ) (nA nB : ℕ)
+   → (Susp∙^ (nA + nB) (A ⋀∙ B))
+   ≃∙ ((Susp∙^ nA A) ⋀∙ (Susp∙^ nB B))
+Susp^⋀≃∙⋀Susp^ A B zero zero = idEquiv∙ _
+Susp^⋀≃∙⋀Susp^ A B zero (suc nB) =
+  compEquiv∙ (Susp^Equiv∙ nB
+   (compEquiv∙ ((congSuspEquiv (isoToEquiv ⋀CommIso)) , refl)
+    (compEquiv∙ (invEquiv (isoToEquiv (SuspSmashCommIso {A = B} {A}))
+                , refl)
+                (isoToEquiv ⋀CommIso , refl))))
+     (Susp^⋀≃∙⋀Susp^ A (Susp∙ (typ B)) zero nB)
+Susp^⋀≃∙⋀Susp^ A B (suc nA) nB =
+  compEquiv∙ (Susp^Equiv∙ (nA + nB)
+    (isoToEquiv (invIso SuspSmashCommIso) , refl))
+    (Susp^⋀≃∙⋀Susp^ (Susp∙ (typ A)) B nA nB)

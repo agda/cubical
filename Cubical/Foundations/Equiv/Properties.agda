@@ -298,3 +298,11 @@ second-in-isEquiv-comp→isEquiv {B = B} {C = C} f g h equivf equivh h≡g∘f =
 
         g'≡g : g' ≡ g
         g'≡g = funExt λ b → funExt⁻ h≡g∘f _ ∙ cong g (secIsEq equivf b)
+
+-- The inverse of a composite of equivalences
+invEq∙ₑ : {A B C : Type ℓ} (e : A ≃ B) (e' : B ≃ C)
+  → invEq (e ∙ₑ e') ≡ invEq e ∘ invEq e'
+invEq∙ₑ {B = B} {C = C} =
+  EquivJ (λ A e → (e' : B ≃ C) → invEq (e ∙ₑ e') ≡ invEq e ∘ invEq e')
+    (EquivJ (λ A e' → invEq (idEquiv A ∙ₑ e') ≡ invEq (idEquiv A) ∘ invEq e')
+      refl)
