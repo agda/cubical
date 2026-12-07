@@ -1325,3 +1325,25 @@ isConnected→isConnectedFun* n isC (lift b) =
     (Σ-cong-iso idIso λ x
       → invIso (congIso LiftIso))
     (isConnected→isConnectedFun n isC b)
+
+isConnectedPath^ : (m n : ℕ) (X : Pointed ℓ)
+  → isConnected (m + n) (typ X) → isConnected m (typ ((Ω^ n) X))
+isConnectedPath^ m zero X cX =
+  transport (λ i → isConnected ((+-zero m) i) (typ X)) cX
+isConnectedPath^ m (suc n) X cX =
+  isConnectedPath m
+  ( isConnectedPath^ (suc m) n X
+    (transport (λ i → isConnected ((+-suc m n) i) (typ X)) cX)) _ _
+
+isConnectedPath^' : (m n : ℕ) (X : Pointed ℓ)
+  → isConnected (m + n) (typ X) → isConnected n (typ ((Ω^ m) X))
+isConnectedPath^' m n X =
+  transport
+  (λ i → isConnected ((+-comm m n) (~ i)) (typ X)
+       → isConnected n (typ ((Ω^ m) X)))
+  (isConnectedPath^ n m X)
+
+isConnected→isConnected2Ω^ : (n : ℕ) (X : Pointed ℓ)
+  → isConnected (3 + n) (typ X) → isConnected 2 (typ ((Ω^ (1 + n)) X))
+isConnected→isConnected2Ω^ n X cX =
+  isConnectedPath 2 (isConnectedPath^ 3 n X cX) _ _

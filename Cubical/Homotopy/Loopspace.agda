@@ -585,3 +585,24 @@ private
  transport
  ( λ i → isContr (typ ((Ω^ (p i)) (hLevelTrunc∙ (suc n) X))))
  ( Ω^OfHLevelTrunc+ X n x)
+
+isOfHLevelΩ^ : {B : Pointed ℓ} (m n : ℕ)
+        → isOfHLevel (m + n) (typ B)
+        → isOfHLevel n (typ ((Ω^ m) B))
+isOfHLevelΩ^ zero n hB = hB
+isOfHLevelΩ^ (suc zero) n hB = isOfHLevelPath' n hB _ _
+isOfHLevelΩ^ {B = B} (suc (suc m)) n hB =
+ isOfHLevelΩ^ 1 n (isOfHLevelΩ^ (suc m) (suc n)
+  (transport (λ i → isOfHLevel (suc (sym (+-suc m n) i)) (typ B)) hB))
+
+isOfHLevel→isOfHLevelΩ^ : (A : Pointed ℓ) (n m : ℕ) → isOfHLevel n (typ A)
+  → isOfHLevel n (typ ((Ω^ m) A))
+isOfHLevel→isOfHLevelΩ^ A n zero hA = hA
+isOfHLevel→isOfHLevelΩ^ A n (suc m) hA =
+  isOfHLevelPath n (isOfHLevel→isOfHLevelΩ^ A n m hA) _ _
+
+isOfHLevel→isPropΩ^ : (A : Pointed ℓ) (n : ℕ)
+  → isOfHLevel (1 + n) (typ A) → isProp (typ ((Ω^ n) A))
+isOfHLevel→isPropΩ^ A n hA =
+  isOfHLevelΩ^ {B = A} n 1
+  (transport (λ i → isOfHLevel ((+-comm 1 n) i) (typ A)) hA)

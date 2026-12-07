@@ -1171,3 +1171,7 @@ EMDirProdEquiv : {ℓ : Level} (H K : AbGroup ℓ) (n : ℕ)
   → EM (AbDirProd H K) n ≃ (EM H n) × (EM K n)
 EMDirProdEquiv H K n .fst = EMProd→ProdEM H K n
 EMDirProdEquiv H K n .snd = isEquiv-EMProd→ProdEM H K n
+
+EMAbGrpEq : (G G' : AbGroup ℓ) (n : ℕ) → AbGroupEquiv G G'
+  → (EM∙ G n) ≡ (EM∙ G' n)
+EMAbGrpEq G G' n e = ua∙ (isoToEquiv (Iso→EMIso e n)) (Iso→EMIso∙ e n)

@@ -115,3 +115,17 @@ private
 
 UnitGroupIsoUnit : GroupIso {ℓ' = ℓ} UnitGroup₀ UnitGroup
 UnitGroupIsoUnit = invGroupIso (contrGroupIsoUnit (tt* , (λ { tt* → refl })))
+
+-- Universe polymorphic version of isContr→≡UnitGroup
+isContr→≡UnitGroup' : {G : Group ℓ} → isContr (fst G) → UnitGroup ≡ G
+isContr→≡UnitGroup' {G = G} c =
+  fst (GroupPath UnitGroup G)
+    (invGroupEquiv ((isContr→≃Unit* c)
+                  , (makeIsGroupHom (λ _ _ → refl))))
+
+UnitGroupHomEquiv : (G H : Group ℓ) → G ≡ UnitGroup → H ≡ UnitGroup
+  → ∀ (h : GroupHom G H) → isEquiv (fst h)
+UnitGroupHomEquiv G H GUnit HUnit h =
+  UnitMapEquivTransp (fst G) (fst H)
+                     (λ i → fst (GUnit i)) (λ i → fst (HUnit i))
+                     (fst h)

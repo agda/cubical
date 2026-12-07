@@ -14,6 +14,7 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Univalence
 open import Cubical.Foundations.Equiv.HalfAdjoint
 open import Cubical.Foundations.Equiv.PathSplit
+open import Cubical.Foundations.Equiv.Properties using (isEquivFromIsContr)
 open isPathSplitEquiv
 open import Cubical.Modalities.Modality
 open Modality
@@ -31,6 +32,7 @@ open import Cubical.HITs.PropositionalTruncation as PropTrunc using (∥_∥₁ 
 open import Cubical.HITs.SetTruncation       as SetTrunc  using (∥_∥₂; ∣_∣₂; squash₂)
 open import Cubical.HITs.GroupoidTruncation  as GpdTrunc  using (∥_∥₃; ∣_∣₃; squash₃)
 open import Cubical.HITs.2GroupoidTruncation as 2GpdTrunc using (∥_∥₄; ∣_∣₄; squash₄)
+open import Cubical.Data.Nat.Order as ℕ using (_<_ ; Trichotomy ; lt ; eq ; gt)
 
 private
   variable
@@ -618,3 +620,108 @@ hLevelTrunc∙-≃ {X = X} {Y} n H = (trunc-respects-≃ n (H .fst)) , prf X Y n
   prf : (X Y : Pointed ℓ) (n : ℕ) → (H : X ≃∙ Y) → fst (trunc-respects-≃ n (H .fst)) (pt (hLevelTrunc∙ n X)) ≡ pt (hLevelTrunc∙ n Y)
   prf X Y zero H = refl
   prf X Y (suc n) H = cong ∣_∣ₕ (H .snd)
+
+isIso→isIsoRecTrunc : {X Y : Type ℓ} (n : ℕ) (f : X → Y) (hY : isOfHLevel n Y)
+  → isIso f → isIso (rec hY f)
+isIso→isIsoRecTrunc zero f hY hf =
+  isEquiv→isIso (isEquivFromIsContr _ isContrUnit* hY)
+fst (isIso→isIsoRecTrunc (suc n) f hY (finv , fsec , fret)) = ∣_∣ₕ ∘ finv
+fst (snd (isIso→isIsoRecTrunc (suc n) f hY (finv , fsec , fret))) y =
+  fsec y
+snd (snd (isIso→isIsoRecTrunc (suc n) f hY (finv , fsec , fret))) =
+  elim (λ _ → isOfHLevelPath (suc n) (isOfHLevelTrunc (suc n)) _ _)
+            λ x → cong ∣_∣ₕ (fret x)
+
+SetMapRecNeut : (X Y : Type ℓ) (n : ℕ) (f : X → Y)
+  (hY : isOfHLevel n Y)
+  → SetTrunc.map (rec hY f) ∘ SetTrunc.map ∣_∣ₕ ≡ SetTrunc.map f
+SetMapRecNeut X Y zero f hY = funExt (SetTrunc.elim (λ _ → SetTrunc.isSetPathImplicit)
+                                     λ x → cong ∣_∣₂ (snd hY (f x)))
+SetMapRecNeut X Y (suc n) f hY = funExt (SetTrunc.elim (λ _ → SetTrunc.isSetPathImplicit)
+                                                       λ _ → refl)
+
+iso∣-∣ₕ : {A : Type ℓ} (n : ℕ)
+   → isIso (SetTrunc.map (∣_∣ₕ {A = A} {n = 2 + n}))
+fst (iso∣-∣ₕ n) =
+  SetTrunc.rec SetTrunc.isSetSetTrunc (rec (SetTrunc.isOfHLevelSetTrunc n) ∣_∣₂)
+fst (snd (iso∣-∣ₕ n)) =
+  SetTrunc.elim (λ _ → SetTrunc.isSetPathImplicit)
+  (elim (λ a → isOfHLevelPath (2 + n) (SetTrunc.isOfHLevelSetTrunc n) _ _)
+  λ a → refl)
+snd (snd (iso∣-∣ₕ n)) =
+  SetTrunc.elim (λ _ → SetTrunc.isSetPathImplicit) (λ _ → refl)
+
+TruncIsosRespectComp : (X : Type ℓ) (hX : isOfHLevel 3 X) (x y : X)
+  (p : ∥ x ≡ y ∥₂) (z : X) (q : ∥ y ≡ z ∥₂)
+  → (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x z)))
+         (((SetTrunc.rec2 squash₂ (λ p' q' → ∣ p' ∙ q' ∣₂)) p) q)
+   ≡ (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x y))) p ∙
+   (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX y z)) q)
+TruncIsosRespectComp X hX x y =
+  SetTrunc.elim
+  (λ p' → isSetΠ
+  (λ z → isSetΠ
+  (λ q → isOfHLevelPath 2
+  (isOfHLevelPath' 2 hX _ _) _ _)))
+  (J (λ y' p' → (z : X) (q : ∥ y' ≡ z ∥₂)
+  → (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x z)))
+     (((SetTrunc.rec2 squash₂ (λ p'' q'' → ∣ p'' ∙ q'' ∣₂)) ∣ p' ∣₂) q)
+   ≡ (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x y'))) ∣ p' ∣₂ ∙
+   (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX y' z)) q))
+  λ z →
+  SetTrunc.elim
+  (λ q → isOfHLevelPath 2
+  (isOfHLevelPath' 2 hX _ _) _ _)
+  (J (λ z' q'
+  → (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x z')))
+     (((SetTrunc.rec2 squash₂ (λ p'' q'' → ∣ p'' ∙ q'' ∣₂)) ∣ refl ∣₂) ∣ q' ∣₂)
+   ≡ (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x x))) ∣ refl ∣₂ ∙
+   (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x z')) ∣ q' ∣₂))
+  refl))
+
+TruncIsosRespectInv : (X : Type ℓ) (hX  : isOfHLevel 3 X) (x y : X)
+  (p : ∥ x ≡ y ∥₂) →
+  (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX y x))) (SetTrunc.map sym p)
+  ≡ ((fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x y))) p) ⁻¹
+TruncIsosRespectInv X hX x y =
+  SetTrunc.elim
+  (λ p' →
+  isOfHLevelPath 2 (isOfHLevelPath' 2 hX _ _) _ _)
+  (J
+  (λ y' p →
+  (fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX y' x)))
+  (SetTrunc.map sym ∣ p ∣₂)
+  ≡ ((fst (setTrunc≃Trunc2 ∙ₑ truncIdempotent≃ 2 (hX x y'))) ∣ p ∣₂) ⁻¹)
+  refl)
+
+isOfHLevel→isOfHLevelTruncLT : (A : Type ℓ) (m n : ℕ) → isOfHLevel n A
+  → (m < n) → isOfHLevel n (∥ A ∥ m)
+isOfHLevel→isOfHLevelTruncLT A m n hA (h , p) =
+  transport (λ i → isOfHLevel (p i) (∥ A ∥ m))
+  (transport (λ i → isOfHLevel ((+-assoc h 1 m) (~ i)) (∥ A ∥ m))
+  (isOfHLevelPlus (h + 1) (isOfHLevelTrunc m)))
+
+isOfHLevel→isOfHLevelTruncGT : (A : Type ℓ) (m n : ℕ) → isOfHLevel n A
+  → (n < m) → isOfHLevel n (∥ A ∥ m)
+isOfHLevel→isOfHLevelTruncGT A m n hA (h , p) =
+  transport (λ i → isOfHLevel n (truncIdempotent {A = A} m
+                                  (transport (λ i → isOfHLevel (p i) A)
+                                  (transport (λ i → isOfHLevel
+                                                     (+-assoc h 1 n (~ i)) A)
+                                             (isOfHLevelPlus (h + 1) hA)))
+                                  (~ i)))
+            hA
+
+isOfHLevel→isOfHLevelTruncTrich : (A : Type ℓ) (m n : ℕ) → isOfHLevel n A
+  → Trichotomy m n → isOfHLevel n (∥ A ∥ m)
+isOfHLevel→isOfHLevelTruncTrich A m n hA (lt T) =
+  isOfHLevel→isOfHLevelTruncLT A m n hA T
+isOfHLevel→isOfHLevelTruncTrich A m n hA (eq T) =
+  transport (λ i → isOfHLevel (T i) (∥ A ∥ m)) (isOfHLevelTrunc m)
+isOfHLevel→isOfHLevelTruncTrich A m n hA (gt T) =
+  isOfHLevel→isOfHLevelTruncGT A m n hA T
+
+isOfHLevel→isOfHLevelTrunc : (A : Type ℓ) (m n : ℕ) → isOfHLevel n A
+  → isOfHLevel n (∥ A ∥ m)
+isOfHLevel→isOfHLevelTrunc A m n hA =
+   isOfHLevel→isOfHLevelTruncTrich A m n hA (m ℕ.≟ n)

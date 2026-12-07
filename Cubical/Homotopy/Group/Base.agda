@@ -1244,3 +1244,44 @@ GrIso-πΩ^-π {A = A} n (suc m) =
   → AbGroupEquiv {ℓ} {ℓ} (πAb (suc k) (hLevelTrunc∙ (3 + n) X)) UnitAbGroup
 πAbOfHLevelTrunc' X n k p =
   πAbOfHLevelTrunc X n (1 + k) (≤-trans p ≤-sucℕ)
+
+1TypHomGr : (X : Pointed ℓ) → isOfHLevel 3 (typ X) → Group ℓ
+fst (1TypHomGr X hX) = fst (Ω X)
+GroupStr.1g (snd (1TypHomGr X hX)) = refl
+GroupStr._·_ (snd (1TypHomGr X hX)) = _∙_
+GroupStr.inv (snd (1TypHomGr X hX)) = _⁻¹
+IsSemigroup.is-set
+  (IsMonoid.isSemigroup
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))))) = isOfHLevelPath' 2 hX (pt X) (pt X)
+IsSemigroup.·Assoc
+  (IsMonoid.isSemigroup
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))))) = λ x y z → ∙assoc x y z
+IsMonoid.·IdR
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX)))) = λ x → (rUnit x) ⁻¹
+IsMonoid.·IdL
+  (IsGroup.isMonoid
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX)))) = λ x → (lUnit x) ⁻¹
+IsGroup.·InvR
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))) = rCancel'
+IsGroup.·InvL
+  (GroupStr.isGroup
+  (snd (1TypHomGr X hX))) = lCancel
+
+1TypHomGr≃πGr : (X : Pointed ℓ) (hX : isOfHLevel 3 (typ X))
+  → GroupEquiv (πGr 0 X) (1TypHomGr X hX)
+fst (1TypHomGr≃πGr X hX) =
+  setTrunc≃Trunc2
+  ∙ₑ truncIdempotent≃ 2 (isOfHLevelPath' 2 hX (pt X) (pt X))
+IsGroupHom.pres· (snd (1TypHomGr≃πGr X hX)) p q =
+  TruncIsosRespectComp (typ X) hX (pt X) (pt X) p (pt X) q
+IsGroupHom.pres1 (snd (1TypHomGr≃πGr X hX)) = refl
+IsGroupHom.presinv (snd (1TypHomGr≃πGr X hX)) =
+  TruncIsosRespectInv (typ X) hX (pt X) (pt X)
