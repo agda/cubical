@@ -386,9 +386,6 @@ hLevelNatComm {A = A} m n hA =
                      ∘∙ transportRefl
                      (id∙ ((Ω^ (suc (suc m))) (hLevelTrunc∙ n A))) (~ i))
 
-AppNatSet : {n : ℕ} (p : n ≡ n) → refl ≡ p
-AppNatSet p = isSetℕ _ _ refl p
-
 Ω→NatComm''' : {A B : Pointed ℓ} (f : A →∙ B) (n : ℕ) (p : n ≡ n)
                 (hB : isOfHLevel n (typ B))
                  → Ω→ (recTrunc∙ n hB f)
@@ -399,7 +396,7 @@ AppNatSet p = isSetℕ _ _ refl p
   ∙ cong
     (λ q → Ω→ (recTrunc∙ n
                (transport (λ i → isOfHLevel (q i) (typ B)) hB) f))
-    (AppNatSet p)
+    (isSetℕ _ _ refl p)
 
 Ω→NatComm'' : {A B : Pointed ℓ} (f : A →∙ B) (n : ℕ) (p : n ≡ n)
                (hB : isOfHLevel n (typ B))

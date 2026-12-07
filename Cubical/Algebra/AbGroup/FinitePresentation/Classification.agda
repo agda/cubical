@@ -38,6 +38,11 @@ open import Cubical.Algebra.IntegerMatrix.FreeAbGroupHom
 
 open Coefficient ℤCommRing renaming (_⋆_ to _✦_)
 
+private
+  variable
+    ℓ : Level
+    ℓ' : Level
+
 --------- Definition of a `Smith normal homomorphism' ---------
 -- Definition of underlying function
 smithFun : (n m : ℕ) (l : List ℤ)
@@ -413,11 +418,6 @@ module _ {ℓ} {G : AbGroup ℓ} (fpG : FinitePresentation G) where
               /Im smithHom rowNull colNull (divs .fst)))) ϕₘ≡))
               (compGroupIso (FPGroupNormalFormIso _ _ _)
                 (FPGroupNormalForm≅FPGroupNormalForm' _ _))))
-
-private
-  variable
-    ℓ : Level
-    ℓ' : Level
 
 open FinitePresentation
 

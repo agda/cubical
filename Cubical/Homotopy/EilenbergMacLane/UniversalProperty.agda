@@ -56,7 +56,7 @@ open import Cubical.Homotopy.WhiteheadsLemma
 private
   variable
     ℓ : Level
---not sure etc.
+
 compEquivInv : {X Y Z : Type ℓ} (e : X ≃ Y) (e' : Y ≃ Z)
             → fst (invEquiv (e ∙ₑ e'))
             ≡ fst ((invEquiv e') ∙ₑ (invEquiv e))
