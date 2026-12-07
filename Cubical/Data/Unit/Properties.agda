@@ -159,3 +159,9 @@ UnitMapEquivTransp : (G H : Type ℓ) → G ≡ Unit* → H ≡ Unit*
 UnitMapEquivTransp G H GUnit HUnit =
   transport (λ i → ((h : (GUnit (~ i)) → (HUnit (~ i))) → isEquiv h))
             UnitMapEquiv
+
+singl'IsoUnit : {A : Type ℓ} (a : A) → Iso (Σ[ a' ∈ A ] a' ≡ a) (Unit)
+Iso.fun (singl'IsoUnit a) = λ _ → tt
+Iso.inv (singl'IsoUnit a) = λ _ → (a , refl)
+Iso.sec (singl'IsoUnit a) = λ _ → refl
+Iso.ret (singl'IsoUnit a) = λ p → J (λ a' q → Iso.inv (singl'IsoUnit a) (Iso.fun (singl'IsoUnit a) (a' , (sym q))) ≡ (a' , (sym q))) refl (sym (snd p))

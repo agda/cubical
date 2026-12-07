@@ -49,6 +49,7 @@ open import Cubical.Homotopy.ConnectedCover.EMFiber
 open import Cubical.Homotopy.SerreFiniteness.StablyAlmostFinite
 open import Cubical.Homotopy.SerreFiniteness.Ganea
 open import Cubical.Homotopy.SerreFiniteness.Theorem
+open import Cubical.Homotopy.GroupsOfSpheres
 
 variable
     ℓ : Level

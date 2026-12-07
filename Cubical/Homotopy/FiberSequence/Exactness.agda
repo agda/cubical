@@ -26,17 +26,12 @@ open import Cubical.Homotopy.Group.Base
 
 open import Cubical.Homotopy.FiberSequence.Base
 open import Cubical.Homotopy.FiberSequence.Puppe
+open import Cubical.Data.Unit.Properties
 
 private
   variable
     ℓ : Level
 
-
-singl'IsoUnit : {A : Type ℓ} (a : A) → Iso (Σ[ a' ∈ A ] a' ≡ a) (Unit)
-Iso.fun (singl'IsoUnit a) = λ _ → tt
-Iso.inv (singl'IsoUnit a) = λ _ → (a , refl)
-Iso.sec (singl'IsoUnit a) = λ _ → refl
-Iso.ret (singl'IsoUnit a) = λ p → J (λ a' q → Iso.inv (singl'IsoUnit a) (Iso.fun (singl'IsoUnit a) (a' , (sym q))) ≡ (a' , (sym q))) refl (sym (snd p))
 
 Auxiliary≡Iso : {A B C : Pointed ℓ} (F : FiberSeq A B C)
   (pb : typ (Ω B))
@@ -52,8 +47,7 @@ Auxiliary≡Iso F pb =
   ( snd (FiberSeqProj F))
 
 Iso-Ω→≡refl-cong≡refl : {B C : Pointed ℓ} (f : B →∙ C) (pa : pt B ≡ pt B)
-  → Iso (((sym (snd f)) ∙∙ (cong (fst f) pa) ∙∙ (snd f)) ≡ refl)
-         (cong (fst f) pa ≡ refl)
+  → Iso (fst (Ω→ f) pa ≡ refl) (cong (fst f) pa ≡ refl)
 Iso-Ω→≡refl-cong≡refl f pa =
   compIso (equivToIso (transport ρ , isEquivTransport ρ))
   (compIso (swapSymLeftIso (cong (fst f) pa ∙ snd f) (snd f) refl)
