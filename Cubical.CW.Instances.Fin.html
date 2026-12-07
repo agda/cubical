@@ -1,0 +1,33 @@
+<!DOCTYPE HTML>
+<html><head><meta charset="utf-8"><title>Cubical.CW.Instances.Fin</title><link rel="stylesheet" href="Agda.css"></head><body><pre class="Agda"><a id="1" class="Symbol">{-#</a> <a id="5" class="Keyword">OPTIONS</a> <a id="13" class="Pragma">--safe</a> <a id="20" class="Symbol">#-}</a>
+<a id="24" class="Keyword">module</a> <a id="31" href="Cubical.CW.Instances.Fin.html" class="Module">Cubical.CW.Instances.Fin</a> <a id="56" class="Keyword">where</a>
+
+<a id="63" class="Keyword">open</a> <a id="68" class="Keyword">import</a> <a id="75" href="Cubical.Foundations.Prelude.html" class="Module">Cubical.Foundations.Prelude</a>
+<a id="103" class="Keyword">open</a> <a id="108" class="Keyword">import</a> <a id="115" href="Cubical.Foundations.Isomorphism.html" class="Module">Cubical.Foundations.Isomorphism</a>
+<a id="147" class="Keyword">open</a> <a id="152" class="Keyword">import</a> <a id="159" href="Cubical.Foundations.Equiv.html" class="Module">Cubical.Foundations.Equiv</a>
+<a id="185" class="Keyword">open</a> <a id="190" class="Keyword">import</a> <a id="197" href="Cubical.Foundations.HLevels.html" class="Module">Cubical.Foundations.HLevels</a>
+<a id="225" class="Keyword">open</a> <a id="230" class="Keyword">import</a> <a id="237" href="Cubical.Foundations.Univalence.html" class="Module">Cubical.Foundations.Univalence</a>
+
+<a id="269" class="Keyword">open</a> <a id="274" class="Keyword">import</a> <a id="281" href="Cubical.Data.Nat.html" class="Module">Cubical.Data.Nat</a>
+<a id="298" class="Keyword">open</a> <a id="303" class="Keyword">import</a> <a id="310" href="Cubical.Data.Fin.html" class="Module">Cubical.Data.Fin</a>
+<a id="327" class="Keyword">open</a> <a id="332" class="Keyword">import</a> <a id="339" href="Cubical.Data.Unit.html" class="Module">Cubical.Data.Unit</a>
+<a id="357" class="Keyword">open</a> <a id="362" class="Keyword">import</a> <a id="369" href="Cubical.Data.Empty.html" class="Module">Cubical.Data.Empty</a> <a id="388" class="Symbol">as</a> <a id="391" class="Module">⊥</a>
+
+<a id="394" class="Keyword">open</a> <a id="399" class="Keyword">import</a> <a id="406" href="Cubical.CW.Base.html" class="Module">Cubical.CW.Base</a>
+<a id="422" class="Keyword">open</a> <a id="427" class="Keyword">import</a> <a id="434" href="Cubical.CW.Instances.Empty.html" class="Module">Cubical.CW.Instances.Empty</a>
+<a id="461" class="Keyword">open</a> <a id="466" class="Keyword">import</a> <a id="473" href="Cubical.CW.Instances.Unit.html" class="Module">Cubical.CW.Instances.Unit</a>
+<a id="499" class="Keyword">open</a> <a id="504" class="Keyword">import</a> <a id="511" href="Cubical.CW.Instances.Sum.html" class="Module">Cubical.CW.Instances.Sum</a>
+
+<a id="isFinCWFin"></a><a id="537" href="Cubical.CW.Instances.Fin.html#537" class="Function">isFinCWFin</a> <a id="548" class="Symbol">:</a> <a id="550" class="Symbol">(</a><a id="551" href="Cubical.CW.Instances.Fin.html#551" class="Bound">n</a> <a id="553" class="Symbol">:</a> <a id="555" href="Agda.Builtin.Nat.html#203" class="Datatype">ℕ</a><a id="556" class="Symbol">)</a> <a id="558" class="Symbol">→</a> <a id="560" href="Cubical.CW.Base.html#3501" class="Function">isFinCW</a> <a id="568" class="Symbol">(</a><a id="569" href="Cubical.Data.Fin.Base.html#815" class="Function">Fin</a> <a id="573" href="Cubical.CW.Instances.Fin.html#551" class="Bound">n</a><a id="574" class="Symbol">)</a>
+<a id="576" href="Cubical.CW.Instances.Fin.html#537" class="Function">isFinCWFin</a> <a id="587" href="Agda.Builtin.Nat.html#221" class="InductiveConstructor">zero</a> <a id="592" class="Symbol">=</a>
+  <a id="596" href="Cubical.Foundations.Prelude.html#10205" class="Function">subst</a> <a id="602" href="Cubical.CW.Base.html#3501" class="Function">isFinCW</a> <a id="610" class="Symbol">(</a><a id="611" href="Cubical.Foundations.Univalence.html#905" class="Function">ua</a> <a id="614" class="Symbol">(</a><a id="615" href="Cubical.Data.Empty.Properties.html#590" class="Function">uninhabEquiv</a> <a id="628" class="Symbol">(λ())</a> <a id="634" href="Cubical.Data.Fin.Base.html#2480" class="Function">¬Fin0</a><a id="639" class="Symbol">))</a>
+        <a id="650" class="Symbol">(</a><a id="651" href="Agda.Builtin.Sigma.html#263" class="Field">snd</a> <a id="655" href="Cubical.CW.Instances.Empty.html#2036" class="Function">finCW⊥</a><a id="661" class="Symbol">)</a>
+<a id="663" href="Cubical.CW.Instances.Fin.html#537" class="Function">isFinCWFin</a> <a id="674" class="Symbol">(</a><a id="675" href="Agda.Builtin.Nat.html#234" class="InductiveConstructor">suc</a> <a id="679" href="Cubical.CW.Instances.Fin.html#679" class="Bound">n</a><a id="680" class="Symbol">)</a> <a id="682" class="Symbol">=</a>
+  <a id="686" href="Cubical.Foundations.Prelude.html#10205" class="Function">subst</a> <a id="692" href="Cubical.CW.Base.html#3501" class="Function">isFinCW</a> <a id="700" class="Symbol">(</a><a id="701" href="Cubical.Foundations.Isomorphism.html#3636" class="Function">isoToPath</a> <a id="711" class="Symbol">(</a><a id="712" href="Cubical.Data.Fin.Properties.html#30734" class="Function">Iso-Fin1⊎Fin-FinSuc</a> <a id="732" class="Symbol">{</a><a id="733" href="Cubical.CW.Instances.Fin.html#679" class="Bound">n</a><a id="734" class="Symbol">}))</a>
+    <a id="742" class="Symbol">(</a><a id="743" href="Cubical.CW.Instances.Sum.html#403" class="Function">isFinCW⊎</a>
+      <a id="758" class="Symbol">(</a><a id="759" href="Cubical.Foundations.Prelude.html#10205" class="Function">subst</a> <a id="765" href="Cubical.CW.Base.html#3501" class="Function">isFinCW</a>
+        <a id="781" class="Symbol">(</a><a id="782" href="Cubical.Foundations.Univalence.html#905" class="Function">ua</a> <a id="785" class="Symbol">(</a><a id="786" href="Cubical.Foundations.Equiv.html#6114" class="Function">isContr→Equiv</a> <a id="800" href="Cubical.Data.Unit.Properties.html#2765" class="Function">isContrUnit*</a>
+             <a id="826" class="Symbol">(</a><a id="827" href="Cubical.Data.Fin.Base.html#904" class="Function">fzero</a> <a id="833" href="Agda.Builtin.Sigma.html#235" class="InductiveConstructor Operator">,</a> <a id="835" href="Cubical.Data.Fin.Properties.html#1279" class="Function">isPropFin1</a> <a id="846" href="Cubical.Data.Fin.Base.html#904" class="Function">fzero</a><a id="851" class="Symbol">)))</a>
+        <a id="863" href="Cubical.CW.Instances.Unit.html#1972" class="Function">isFinCWUnit</a><a id="874" class="Symbol">)</a>
+    <a id="880" class="Symbol">(</a><a id="881" href="Cubical.CW.Instances.Fin.html#537" class="Function">isFinCWFin</a> <a id="892" href="Cubical.CW.Instances.Fin.html#679" class="Bound">n</a><a id="893" class="Symbol">))</a>
+</pre></body></html>
