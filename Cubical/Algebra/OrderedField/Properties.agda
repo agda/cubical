@@ -6,6 +6,7 @@ open import Cubical.Foundations.Powerset
 
 open import Cubical.Algebra.CommRing
 open import Cubical.Algebra.HeytingField
+open import Cubical.Algebra.OrderedAbGroup.Base
 open import Cubical.Algebra.OrderedCommRing as OCR hiding (module Positive)
 open import Cubical.Algebra.OrderedField.Base
 open import Cubical.Algebra.Ring
@@ -36,6 +37,9 @@ OrderedField→Poset = OrderedCommRing→Poset ∘ OrderedField→OrderedCommRin
 
 OrderedField→Quoset : OrderedField ℓ ℓ' → Quoset ℓ ℓ'
 OrderedField→Quoset = OrderedCommRing→Quoset ∘ OrderedField→OrderedCommRing
+
+OrderedField→OrderedAbGroup : OrderedField ℓ ℓ' → OrderedAbGroup ℓ ℓ'
+OrderedField→OrderedAbGroup = OrderedCommRing→OrderedAbGroup ∘ OrderedField→OrderedCommRing
 
 module _ (F' : OrderedField ℓ ℓ') where
   private
