@@ -17,6 +17,7 @@ open import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Reflection.RecordEquiv
 
 open import Cubical.Relation.Binary.Base
+open import Cubical.Relation.Binary.Order.Apartness
 open import Cubical.Relation.Binary.Order.Poset hiding
   ( isPseudolattice ; isPropIsPseudolattice)
 open import Cubical.Relation.Binary.Order.Pseudolattice
@@ -167,6 +168,9 @@ OrderedAbGroup→Poset = Pseudolattice→Poset ∘ OrderedAbGroup→Pseudolattic
 
 OrderedAbGroup→Quoset : OrderedAbGroup ℓ ℓ' → Quoset ℓ ℓ'
 OrderedAbGroup→Quoset = StrictOrder→Quoset ∘ OrderedAbGroup→StrictOrder
+
+OrderedAbGroup→Apartness : OrderedAbGroup ℓ ℓ' → Apartness ℓ ℓ'
+OrderedAbGroup→Apartness = StrictOrder→Apartness ∘ OrderedAbGroup→StrictOrder
 
 OrderedAbGroup→OrderedCommMonoid : OrderedAbGroup ℓ ℓ' → OrderedCommMonoid ℓ ℓ'
 OrderedAbGroup→OrderedCommMonoid G .fst = G .fst

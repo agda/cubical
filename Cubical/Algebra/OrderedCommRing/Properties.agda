@@ -111,29 +111,10 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
   open OrderedCommRingReasoning
 
   module OrderedCommRingTheory where
-    open ApartnessStr (str (OrderedCommRing→Apartness R')) using (_#_) public
     open OrderedAbGroupTheory (OrderedCommRing→OrderedAbGroup R') public
 
     0≤1 : 0r ≤ 1r
     0≤1 = <-≤-weaken 0r 1r 0<1
-
-    ≤→¬> : ∀ x y → x ≤ y → ¬ (y < x)
-    ≤→¬> x y = equivFun (≤≃¬> x y)
-
-    ¬<→≥ : ∀ x y → ¬ (x < y) → y ≤ x
-    ¬<→≥ x y = invEq (≤≃¬> y x)
-
-    +MonoL< : ∀ x y z → x < y → z + x < z + y
-    +MonoL< x y z = subst2 _<_ (+Comm _ _) (+Comm _ _) ∘ +MonoR< x y z
-
-    +Mono< : ∀ x y z w → x < y → z < w → x + z < y + w
-    +Mono< x y z w x<y z<w = is-trans< _ _ _ (+MonoR< _ _ _ x<y) (+MonoL< _ _ _ z<w)
-
-    +MonoL≤ : ∀ x y z → x ≤ y → z + x ≤ z + y
-    +MonoL≤ x y z = subst2 _≤_ (+Comm _ _) (+Comm _ _) ∘ +MonoR≤ x y z
-
-    +Mono≤ : ∀ x y z w → x ≤ y → z ≤ w → x + z ≤ y + w
-    +Mono≤ x y z w x≤y z≤w = is-trans≤ _ _ _ (+MonoR≤ _ _ _ x≤y) (+MonoL≤ _ _ _ z≤w)
 
     ·MonoL< : ∀ x y z → 0r < z → x < y → z · x < z · y
     ·MonoL< x y z = (subst2 _<_ (·Comm _ _) (·Comm _ _) ∘_) ∘ ·MonoR< _ _ _
@@ -164,35 +145,8 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
     ¬¬·CancelR< x y z 0<z xz<yz ¬x<y =
       ≤→¬> _ _ (·MonoR≤ _ _ z (<-≤-weaken 0r z 0<z) (¬<→≥ _ _ ¬x<y)) xz<yz
 
-    ≥Using< : ∀ x y → (x < y → y ≤ x) → y ≤ x
-    ≥Using< x y <→≥ = ¬<→≥ x y (∘diag (≤→¬> y x ∘ <→≥))
-
     ∣_∣ : R → R
     ∣_∣ = abs
-
-    <SumLeftPos : ∀ x y → 0r < y → x < x + y
-    <SumLeftPos x y = subst (_< x + y) (+IdR x) ∘ +MonoL< 0r y x
-
-    <SumRightPos : ∀ x y → 0r < y → x < y + x
-    <SumRightPos x y = subst (_< y + x) (+IdL x) ∘ +MonoR< 0r y x
-
-    ≤SumLeftNonNeg : ∀ x y → 0r ≤ y → x ≤ x + y
-    ≤SumLeftNonNeg x y = subst (_≤ x + y) (+IdR x) ∘ +MonoL≤ 0r y x
-
-    ≤SumRightNonNeg : ∀ x y → 0r ≤ y → x ≤ y + x
-    ≤SumRightNonNeg x y = subst (_≤ y + x) (+IdL x) ∘ +MonoR≤ 0r y x
-
-    0<→-<0 : ∀ x → 0r < x → - x < 0r
-    0<→-<0 x = subst (- x <_) 0Selfinverse ∘ -Flip< 0r x
-
-    <0→0<- : ∀ x → x < 0r → 0r < - x
-    <0→0<- x = subst (_< - x) 0Selfinverse ∘ -Flip< x 0r
-
-    0≤→-≤0 : ∀ x → 0r ≤ x → - x ≤ 0r
-    0≤→-≤0 x = subst (- x ≤_) 0Selfinverse ∘ -Flip≤ 0r x
-
-    ≤0→0≤- : ∀ x → x ≤ 0r → 0r ≤ - x
-    ≤0→0≤- x = subst (_≤ - x) 0Selfinverse ∘ -Flip≤ x 0r
 
     0≤² : ∀ x → 0r ≤ x · x
     0≤² x = ≥Using< (x · x) 0r λ x²<0 →
@@ -207,54 +161,11 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
       in
         subst (_≤ x · x) (0LeftAnnihilates x) (∘diag (·MonoR≤ _ _ _) 0≤x)
 
-    isTight# : ∀ x y → ¬ x # y → x ≡ y
-    isTight# x y ¬x#y = is-antisym x y (¬<→≥ y x (¬x#y ∘ inr)) (¬<→≥ x y (¬x#y ∘ inl))
-
-    ≡→¬# : ∀ x y → x ≡ y → ¬ (x # y)
-    ≡→¬# x y = flip $ isApartness→ImpliesInequality isApartness x y
-      where open ApartnessStr (str (OrderedCommRing→Apartness R'))
-
-    isSeparated : Separated R
-    isSeparated x y = isTight# x y ∘ Stable¬ ∘ _∘ _∘ (≡→¬# x y)
-
     #→0<² : ∀ x → x # 0r → 0r < x · x
     #→0<² x (inl x<0) =
       subst2 _<_ (0LeftAnnihilates _) (solve! RCR) (∘diag (·MonoR< _ _ _) (<0→0<- x x<0))
     #→0<² x (inr 0<x) =
       subst (_< x · x) (0LeftAnnihilates _) (∘diag (·MonoR< _ _ _) 0<x)
-
-    abs≤0→≡0 : ∀ z → abs z ≤ 0r → z ≡ 0r
-    abs≤0→≡0 z ∣z∣≤0 = is-antisym z 0r
-      (begin≤
-        z     ≤⟨ ≤abs z ⟩
-        abs z ≤⟨ ∣z∣≤0 ⟩
-        0r         ◾)
-      (begin≤
-        0r        ≡→≤⟨ sym 0Selfinverse ⟩
-        - 0r        ≤⟨ -Flip≤ _ _ ∣z∣≤0 ⟩
-        - (abs z)   ≤⟨ -Flip≤ _ _ $ -≤abs z ⟩
-        - - z     ≡→≤⟨ -Idempotent z ⟩
-        z           ◾)
-
-    #→0<abs : ∀ z → z # 0r → 0r < abs z
-    #→0<abs z (inl z<0) = begin<
-      0r    ≡→≤⟨ sym 0Selfinverse ⟩
-      - 0r    <⟨ -Flip< z 0r z<0 ⟩
-      - z     ≤⟨ -≤abs _ ⟩
-      abs z   ◾
-    #→0<abs z (inr 0<z) = begin<
-      0r    <⟨ 0<z ⟩
-      z     ≤⟨ ≤abs _ ⟩
-      abs z ◾
-
-    ≤0→abs≡- : ∀ x → x ≤ 0r → abs x ≡ - x
-    ≤0→abs≡- x x≤0 = sym (abs- x) ∙ 0≤→abs≡id (- x) (≤0→0≤- x x≤0)
-
-    0<→abs≡id : ∀ x → 0r < x → abs x ≡ x
-    0<→abs≡id x = 0≤→abs≡id x ∘ <-≤-weaken 0r x
-
-    <0→abs≡- : ∀ x → x < 0r → abs x ≡ - x
-    <0→abs≡- x = ≤0→abs≡- x ∘ <-≤-weaken x 0r
 
     ²∘abs≡² : ∀ x → abs x · abs x ≡ x · x
     ²∘abs≡² x = is-antisym (abs x · abs x) (x · x)
@@ -281,14 +192,6 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
 
     triangularInequality : ∀ x y → abs (x + y) ≤ abs x + abs y
     triangularInequality = ▵≤
-
-    triangularInequality- ▵≤- : ∀ x y z → abs (x - y) ≤ abs (x - z) + abs (z - y)
-    triangularInequality- x y z = begin≤
-      abs (x - y)               ≡→≤⟨ cong abs (solve! RCR) ⟩
-      abs ((x - z) + (z - y))     ≤⟨ triangularInequality (x - z) (z - y) ⟩
-      abs (x - z) + abs (z - y)   ◾
-
-    ▵≤- = triangularInequality-
 
     abs1 : abs 1r ≡ 1r
     abs1 = 0≤→abs≡id 1r 0≤1
@@ -330,12 +233,6 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
     ∈[0,1]→^AntimonoL≤ x 0≤x x≤1 {suc m} {zero}  = ⊥.rec ∘ ℕ.¬-<-zero
     ∈[0,1]→^AntimonoL≤ x 0≤x x≤1 {suc m} {suc n} =
       ·MonoL≤ _ _ _ 0≤x ∘ ∈[0,1]→^AntimonoL≤ x 0≤x x≤1 ∘ ℕ.pred-≤-pred
-
-    0<+Closed : ∀ x y → 0r < x → 0r < y → 0r < x + y
-    0<+Closed x y = (subst (_< x + y) (+IdL 0r) ∘_) ∘ +Mono< _ _ _ _
-
-    0≤+Closed : ∀ x y → 0r ≤ x → 0r ≤ y → 0r ≤ x + y
-    0≤+Closed x y = (subst (_≤ x + y) (+IdL 0r) ∘_) ∘ +Mono≤ _ _ _ _
 
     0<·Closed : ∀ x y → 0r < x → 0r < y → 0r < x · y
     0<·Closed x y 0<x 0<y = begin<

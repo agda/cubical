@@ -7,15 +7,19 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Structure
 
 open import Cubical.Data.Sigma
+open import Cubical.Data.Sum
 
 open import Cubical.Algebra.AbGroup
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.OrderedAbGroup.Base
 
+open import Cubical.Relation.Binary.Order.Apartness
 open import Cubical.Relation.Binary.Order.Poset
 open import Cubical.Relation.Binary.Order.Pseudolattice
 open import Cubical.Relation.Binary.Order.Quoset
 open import Cubical.Relation.Binary.Order.QuosetReasoning
+
+open import Cubical.Relation.Nullary
 
 private
   variable
@@ -56,6 +60,7 @@ module _ (G' : OrderedAbGroup ℓ ℓ') where
   open OrderedAbGroupReasoning
 
   module OrderedAbGroupTheory where
+    open ApartnessStr (str (OrderedAbGroup→Apartness G')) using (_#_) public
     open AbGroupTheory (OrderedAbGroup→AbGroup G') using
       ( +-CancelL ; +-Cancel ; -AntiComm ; -Cancel- ; -Dist+ ; -Dist- ;
         minusPlus ; minusPlusMinus ; plusMinus)
@@ -68,6 +73,55 @@ module _ (G' : OrderedAbGroup ℓ ℓ') where
     open GroupTheory (AbGroup→Group (OrderedAbGroup→AbGroup G')) using
       ( invInv ; inv1g)
     open MeetProperties G≤ using (∧Mono)
+
+    ≤→¬> : (x y : G) → x ≤ y → ¬ (y < x)
+    ≤→¬> x y = equivFun (≤≃¬> x y)
+
+    ¬<→≥ : (x y : G) → ¬ (x < y) → y ≤ x
+    ¬<→≥ x y = invEq (≤≃¬> y x)
+
+    ≥Using< : (x y : G) → (x < y → y ≤ x) → y ≤ x
+    ≥Using< x y <→≥ = ¬<→≥ x y (∘diag (≤→¬> y x ∘ <→≥))
+
+    +MonoL< : (x y z : G) → x < y → z + x < z + y
+    +MonoL< x y z = subst2 _<_ (+Comm _ _) (+Comm _ _) ∘ +MonoR< x y z
+
+    +Mono< : (x y z w : G) → x < y → z < w → x + z < y + w
+    +Mono< x y z w x<y z<w = is-trans< _ _ _ (+MonoR< _ _ _ x<y) (+MonoL< _ _ _ z<w)
+
+    +MonoL≤ : (x y z : G) → x ≤ y → z + x ≤ z + y
+    +MonoL≤ x y z = subst2 _≤_ (+Comm _ _) (+Comm _ _) ∘ +MonoR≤ x y z
+
+    +Mono≤ : (x y z w : G) → x ≤ y → z ≤ w → x + z ≤ y + w
+    +Mono≤ x y z w x≤y z≤w = is-trans≤ _ _ _ (+MonoR≤ _ _ _ x≤y) (+MonoL≤ _ _ _ z≤w)
+
+    <SumLeftPos : (x y : G) → 0g < y → x < x + y
+    <SumLeftPos x y = subst (_< x + y) (+IdR x) ∘ +MonoL< 0g y x
+
+    <SumRightPos : (x y : G) → 0g < y → x < y + x
+    <SumRightPos x y = subst (_< y + x) (+IdL x) ∘ +MonoR< 0g y x
+
+    ≤SumLeftNonNeg : (x y : G) → 0g ≤ y → x ≤ x + y
+    ≤SumLeftNonNeg x y = subst (_≤ x + y) (+IdR x) ∘ +MonoL≤ 0g y x
+
+    ≤SumRightNonNeg : (x y : G) → 0g ≤ y → x ≤ y + x
+    ≤SumRightNonNeg x y = subst (_≤ y + x) (+IdL x) ∘ +MonoR≤ 0g y x
+
+    0<+Closed : (x y : G) → 0g < x → 0g < y → 0g < x + y
+    0<+Closed x y = (subst (_< x + y) (+IdL 0g) ∘_) ∘ +Mono< _ _ _ _
+
+    0≤+Closed : (x y : G) → 0g ≤ x → 0g ≤ y → 0g ≤ x + y
+    0≤+Closed x y = (subst (_≤ x + y) (+IdL 0g) ∘_) ∘ +Mono≤ _ _ _ _
+
+    isTight# : (x y : G) → ¬ x # y → x ≡ y
+    isTight# x y ¬x#y = is-antisym x y (¬<→≥ y x (¬x#y ∘ inr)) (¬<→≥ x y (¬x#y ∘ inl))
+
+    ≡→¬# : (x y : G) → x ≡ y → ¬ (x # y)
+    ≡→¬# x y = flip $ isApartness→ImpliesInequality isApartness x y
+      where open ApartnessStr (str (OrderedAbGroup→Apartness G'))
+
+    isSeparated : Separated G
+    isSeparated x y = isTight# x y ∘ Stable¬ ∘ _∘ _∘ (≡→¬# x y)
 
     +PseudolatticeEquivR : (z : G) → PseudolatticeEquiv G≤ G≤
     fst (fst (+PseudolatticeEquivR z)) = _+ z
@@ -117,6 +171,18 @@ module _ (G' : OrderedAbGroup ℓ ℓ') where
       y + (- x - y)
         ≡→≤⟨ +-Cancel y (- x) ⟩
       - x ◾
+
+    0<→-<0 : (x : G) → 0g < x → - x < 0g
+    0<→-<0 x = subst (- x <_) inv1g ∘ -Flip< 0g x
+
+    <0→0<- : (x : G) → x < 0g → 0g < - x
+    <0→0<- x = subst (_< - x) inv1g ∘ -Flip< x 0g
+
+    0≤→-≤0 : (x : G) → 0g ≤ x → - x ≤ 0g
+    0≤→-≤0 x = subst (- x ≤_) inv1g ∘ -Flip≤ 0g x
+
+    ≤0→0≤- : (x : G) → x ≤ 0g → 0g ≤ - x
+    ≤0→0≤- x = subst (_≤ - x) inv1g ∘ -Flip≤ x 0g
 
     ≤→0≤Δ : (x y : G) → x ≤ y → 0g ≤ y - x
     ≤→0≤Δ x y x≤y = begin≤
@@ -298,7 +364,7 @@ module _ (G' : OrderedAbGroup ℓ ℓ') where
       is-antisym (abs x) x
         ( ⊔LUB
           ( is-refl x)
-          ( is-trans≤ (- x) 0g x (subst (- x ≤_) inv1g (-Flip≤ 0g x 0≤x)) 0≤x))
+          ( is-trans≤ (- x) 0g x (0≤→-≤0 x 0≤x) 0≤x))
         ( ≤abs x)
 
     absAbs : (x : G) → abs (abs x) ≡ abs x
@@ -306,6 +372,50 @@ module _ (G' : OrderedAbGroup ℓ ℓ') where
 
     abs0 : abs 0g ≡ 0g
     abs0 = 0≤→abs≡id 0g (is-refl 0g)
+
+    abs≤0→≡0 : (z : G) → abs z ≤ 0g → z ≡ 0g
+    abs≤0→≡0 z ∣z∣≤0 = is-antisym z 0g
+      ( begin≤
+        z
+          ≤⟨ ≤abs z ⟩
+        abs z
+          ≤⟨ ∣z∣≤0 ⟩
+        0g ◾)
+      ( begin≤
+        0g
+          ≡→≤⟨ sym inv1g ⟩
+        - 0g
+          ≤⟨ -Flip≤ (abs z) 0g ∣z∣≤0 ⟩
+        - abs z
+          ≤⟨ -Flip≤ (- z) (abs z) (-≤abs z) ⟩
+        - - z
+          ≡→≤⟨ invInv z ⟩
+        z ◾)
+
+    #→0<abs : (z : G) → z # 0g → 0g < abs z
+    #→0<abs z (inl z<0) = begin<
+      0g
+        ≡→≤⟨ sym inv1g ⟩
+      - 0g
+        <⟨ -Flip< z 0g z<0 ⟩
+      - z
+        ≤⟨ -≤abs z ⟩
+      abs z ◾
+    #→0<abs z (inr 0<z) = begin<
+      0g
+        <⟨ 0<z ⟩
+      z
+        ≤⟨ ≤abs z ⟩
+      abs z ◾
+
+    ≤0→abs≡- : (x : G) → x ≤ 0g → abs x ≡ - x
+    ≤0→abs≡- x x≤0 = sym (abs- x) ∙ 0≤→abs≡id (- x) (≤0→0≤- x x≤0)
+
+    0<→abs≡id : (x : G) → 0g < x → abs x ≡ x
+    0<→abs≡id x = 0≤→abs≡id x ∘ <-≤-weaken 0g x
+
+    <0→abs≡- : (x : G) → x < 0g → abs x ≡ - x
+    <0→abs≡- x = ≤0→abs≡- x ∘ <-≤-weaken x 0g
 
     ▵≤ : (x y : G) → abs (x + y) ≤ abs x + abs y
     ▵≤ x y =
@@ -324,6 +434,16 @@ module _ (G' : OrderedAbGroup ℓ ℓ') where
           abs x - y
             ≤⟨ [ abs x ]+≤ -≤abs y ⟩
           abs x + abs y ◾)
+
+    triangularInequality- ▵≤- : (x y z : G) → abs (x - y) ≤ abs (x - z) + abs (z - y)
+    triangularInequality- x y z = begin≤
+      abs (x - y)
+        ≡→≤⟨ cong abs (sym $ minusPlusMinus x z y) ⟩
+      abs ((x - z) + (z - y))
+        ≤⟨ ▵≤ (x - z) (z - y) ⟩
+      abs (x - z) + abs (z - y) ◾
+
+    ▵≤- = triangularInequality-
 
     abs≤≃ : (x y : G) → (abs x ≤ y) ≃ (x ≤ y) × (- x ≤ y)
     abs≤≃ x y = isJoin∨
