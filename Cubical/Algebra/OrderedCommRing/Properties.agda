@@ -55,24 +55,25 @@ OrderedCommRing→Apartness : OrderedCommRing ℓ ℓ' → Apartness ℓ ℓ'
 OrderedCommRing→Apartness = StrictOrder→Apartness ∘ OrderedCommRing→StrictOrder
 
 OrderedCommRing→OrderedAbGroup : OrderedCommRing ℓ ℓ' → OrderedAbGroup ℓ ℓ'
-OrderedCommRing→OrderedAbGroup R .fst = R .fst
-OrderedCommRing→OrderedAbGroup R .snd = orderedabgroupstr _ _ _ _ _ OAG
-  where
-  open OrderedCommRingStr (str R)
-
+fst (OrderedCommRing→OrderedAbGroup R) = fst R
+OrderedAbGroupStr.0g  (snd (OrderedCommRing→OrderedAbGroup R)) = _
+OrderedAbGroupStr._+_ (snd (OrderedCommRing→OrderedAbGroup R)) = _
+OrderedAbGroupStr.-_  (snd (OrderedCommRing→OrderedAbGroup R)) = _
+OrderedAbGroupStr._<_ (snd (OrderedCommRing→OrderedAbGroup R)) = _
+OrderedAbGroupStr._≤_ (snd (OrderedCommRing→OrderedAbGroup R)) = _
+OrderedAbGroupStr.isOrderedAbGroup (snd (OrderedCommRing→OrderedAbGroup R)) = OAG where
+  open OrderedCommRingStr (snd R)
   OAG : IsOrderedAbGroup 0r _+_ -_ _<_ _≤_
-  OAG =
-    isorderedabgroup
-      +IsAbGroup
-      isPseudolattice
-      isStrictOrder
-      <-≤-weaken
-      ≤≃¬>
-      <-≤-trans
-      ≤-<-trans
-      +MonoR≤
-      +MonoR<
-      posSum→pos∨pos
+  OAG .IsOrderedAbGroup.isAbGroup       = +IsAbGroup
+  OAG .IsOrderedAbGroup.isPseudolattice = isPseudolattice
+  OAG .IsOrderedAbGroup.isStrictOrder   = isStrictOrder
+  OAG .IsOrderedAbGroup.<-≤-weaken      = <-≤-weaken
+  OAG .IsOrderedAbGroup.≤≃¬>            = ≤≃¬>
+  OAG .IsOrderedAbGroup.<-≤-trans       = <-≤-trans
+  OAG .IsOrderedAbGroup.≤-<-trans       = ≤-<-trans
+  OAG .IsOrderedAbGroup.+MonoR≤         = +MonoR≤
+  OAG .IsOrderedAbGroup.+MonoR<         = +MonoR<
+  OAG .IsOrderedAbGroup.posSum→pos∨pos  = posSum→pos∨pos
 
 module _ (R' : OrderedCommRing ℓ ℓ') where
   private
@@ -145,9 +146,6 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
     ¬¬·CancelR< x y z 0<z xz<yz ¬x<y =
       ≤→¬> _ _ (·MonoR≤ _ _ z (<-≤-weaken 0r z 0<z) (¬<→≥ _ _ ¬x<y)) xz<yz
 
-    ∣_∣ : R → R
-    ∣_∣ = abs
-
     0≤² : ∀ x → 0r ≤ x · x
     0≤² x = ≥Using< (x · x) 0r λ x²<0 →
       let
@@ -189,9 +187,6 @@ module _ (R' : OrderedCommRing ℓ ℓ') where
 
     abs∘²≡² : ∀ x → abs(x · x) ≡ x · x
     abs∘²≡² x = 0≤→abs≡id (x · x) (0≤² x)
-
-    triangularInequality : ∀ x y → abs (x + y) ≤ abs x + abs y
-    triangularInequality = ▵≤
 
     abs1 : abs 1r ≡ 1r
     abs1 = 0≤→abs≡id 1r 0≤1

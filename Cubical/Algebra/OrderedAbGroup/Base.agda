@@ -39,16 +39,16 @@ record IsOrderedAbGroup
   (_<_ _≤_ : G → G → Type ℓ') : Type (ℓ-max ℓ ℓ') where
   constructor isorderedabgroup
   field
-    isAbGroup : IsAbGroup 0g _+_ -_
+    isAbGroup       : IsAbGroup 0g _+_ -_
     isPseudolattice : IsPseudolattice _≤_
-    isStrictOrder : IsStrictOrder _<_
-    <-≤-weaken : (x y : G) → x < y → x ≤ y
-    ≤≃¬> : (x y : G) → (x ≤ y) ≃ (¬ (y < x))
-    <-≤-trans : (x y z : G) → x < y → y ≤ z → x < z
-    ≤-<-trans : (x y z : G) → x ≤ y → y < z → x < z
-    +MonoR≤ : (x y z : G) → x ≤ y → (x + z) ≤ (y + z)
-    +MonoR< : (x y z : G) → x < y → (x + z) < (y + z)
-    posSum→pos∨pos : (x y : G) → 0g < (x + y) → (0g < x) L.⊔′ (0g < y)
+    isStrictOrder   : IsStrictOrder _<_
+    <-≤-weaken      : (x y : G) → x < y → x ≤ y
+    ≤≃¬>            : (x y : G) → (x ≤ y) ≃ (¬ (y < x))
+    <-≤-trans       : (x y z : G) → x < y → y ≤ z → x < z
+    ≤-<-trans       : (x y z : G) → x ≤ y → y < z → x < z
+    +MonoR≤         : (x y z : G) → x ≤ y → (x + z) ≤ (y + z)
+    +MonoR<         : (x y z : G) → x < y → (x + z) < (y + z)
+    posSum→pos∨pos  : (x y : G) → 0g < (x + y) → (0g < x) L.⊔′ (0g < y)
 
   open IsAbGroup isAbGroup public
   open IsPseudolattice isPseudolattice hiding (is-set) renaming
@@ -115,28 +115,15 @@ module _
   (posSum→pos∨pos : (x y : G) → 0g < (x + y) → (0g < x) L.⊔′ (0g < y))
   where
   makeIsOrderedAbGroup : IsOrderedAbGroup 0g _+_ -_ _<_ _≤_
-  makeIsOrderedAbGroup = OAG
-    where
+  makeIsOrderedAbGroup = OAG where
     OAG : IsOrderedAbGroup 0g _+_ -_ _<_ _≤_
     IsOrderedAbGroup.isAbGroup OAG =
       makeIsAbGroup is-setG +Assoc +IdR +InvR +Comm
-    IsOrderedAbGroup.isPseudolattice OAG =
-      makeIsPseudolattice
-        ( is-setG)
-        ( is-prop-valued≤)
-        ( is-refl)
-        ( is-trans≤)
-        ( is-antisym)
-        ( is-meet-semipseudolattice)
-        ( is-join-semipseudolattice)
+    IsOrderedAbGroup.isPseudolattice OAG = makeIsPseudolattice
+      is-setG is-prop-valued≤ is-refl is-trans≤ is-antisym
+      is-meet-semipseudolattice is-join-semipseudolattice
     IsOrderedAbGroup.isStrictOrder OAG =
-      isstrictorder
-        ( is-setG)
-        ( is-prop-valued)
-        ( is-irrefl)
-        ( is-trans)
-        ( is-asym)
-        ( is-weakly-linear)
+      isstrictorder is-setG is-prop-valued is-irrefl is-trans is-asym is-weakly-linear
     IsOrderedAbGroup.<-≤-weaken OAG = <-≤-weaken
     IsOrderedAbGroup.≤≃¬> OAG = ≤≃¬>
     IsOrderedAbGroup.+MonoR≤ OAG = +MonoR≤
@@ -147,20 +134,17 @@ module _
 
 OrderedAbGroup→AbGroup : OrderedAbGroup ℓ ℓ' → AbGroup ℓ
 OrderedAbGroup→AbGroup G .fst = G .fst
-OrderedAbGroup→AbGroup G .snd = abgroupstr _ _ _ isAbGroup
-  where
+OrderedAbGroup→AbGroup G .snd = abgroupstr _ _ _ isAbGroup where
   open OrderedAbGroupStr (str G)
 
 OrderedAbGroup→Pseudolattice : OrderedAbGroup ℓ ℓ' → Pseudolattice ℓ ℓ'
 OrderedAbGroup→Pseudolattice G .fst = G .fst
-OrderedAbGroup→Pseudolattice G .snd = pseudolatticestr _ isPseudolattice
-  where
+OrderedAbGroup→Pseudolattice G .snd = pseudolatticestr _ isPseudolattice where
   open OrderedAbGroupStr (str G)
 
 OrderedAbGroup→StrictOrder : OrderedAbGroup ℓ ℓ' → StrictOrder ℓ ℓ'
 OrderedAbGroup→StrictOrder G .fst = G .fst
-OrderedAbGroup→StrictOrder G .snd = strictorderstr _ isStrictOrder
-  where
+OrderedAbGroup→StrictOrder G .snd = strictorderstr _ isStrictOrder where
   open OrderedAbGroupStr (str G)
 
 OrderedAbGroup→Poset : OrderedAbGroup ℓ ℓ' → Poset ℓ ℓ'
@@ -174,48 +158,38 @@ OrderedAbGroup→Apartness = StrictOrder→Apartness ∘ OrderedAbGroup→Strict
 
 OrderedAbGroup→OrderedCommMonoid : OrderedAbGroup ℓ ℓ' → OrderedCommMonoid ℓ ℓ'
 OrderedAbGroup→OrderedCommMonoid G .fst = G .fst
-OrderedAbGroup→OrderedCommMonoid G .snd = OCM
-  where
-  open OrderedAbGroupStr (str G)
+OrderedAbGroup→OrderedCommMonoid G .snd = OCM where
+  open OrderedCommMonoidStr
+  open IsOrderedCommMonoid
+  module G = OrderedAbGroupStr (str G)
 
   OCM : OrderedCommMonoidStr _ _
-  OrderedCommMonoidStr._≤_ OCM = _≤_
-  OrderedCommMonoidStr._·_ OCM = _+_
-  OrderedCommMonoidStr.ε OCM = 0g
-  IsOrderedCommMonoid.isPoset (OrderedCommMonoidStr.isOrderedCommMonoid OCM) =
-    isPoset
-  IsOrderedCommMonoid.isCommMonoid
-    ( OrderedCommMonoidStr.isOrderedCommMonoid OCM) =
-    iscommmonoid isMonoid +Comm
-  IsOrderedCommMonoid.MonotoneR
-    ( OrderedCommMonoidStr.isOrderedCommMonoid OCM) {x} {y} {z} x≤y =
-    +MonoR≤ x y z x≤y
-  IsOrderedCommMonoid.MonotoneL
-    ( OrderedCommMonoidStr.isOrderedCommMonoid OCM) {x} {y} {z} x≤y =
-    subst2 _≤_ (+Comm x z) (+Comm y z) (+MonoR≤ x y z x≤y)
+  _≤_ OCM = G._≤_
+  _·_ OCM = G._+_
+  ε OCM   = G.0g
+  isOrderedCommMonoid OCM .isPoset      = G.isPoset
+  isOrderedCommMonoid OCM .isCommMonoid = iscommmonoid G.isMonoid G.+Comm
+  isOrderedCommMonoid OCM .MonotoneR    = G.+MonoR≤ _ _ _
+  isOrderedCommMonoid OCM .MonotoneL    =
+    subst2 G._≤_ (G.+Comm _ _) (G.+Comm _ _) ∘ G.+MonoR≤ _ _ _
 
-isPropIsOrderedAbGroup :
-  {G : Type ℓ} (0g : G) (_+_ : G → G → G) (-_ : G → G)
-  (_<_ _≤_ : G → G → Type ℓ') →
-  isProp (IsOrderedAbGroup 0g _+_ -_ _<_ _≤_)
-isPropIsOrderedAbGroup 0g _+_ -_ _<_ _≤_ =
-  isOfHLevelRetractFromIso 1 IsOrderedAbGroupIsoΣ $
+isPropIsOrderedAbGroup : {G : Type ℓ}
+                       → (0g : G)
+                       → (_+_ : G → G → G)
+                       → (-_ : G → G)
+                       → (_<_ _≤_ : G → G → Type ℓ')
+                       → isProp (IsOrderedAbGroup 0g _+_ -_ _<_ _≤_)
+isPropIsOrderedAbGroup 0g _+_ -_ _<_ _≤_ = isOfHLevelRetractFromIso 1
+  IsOrderedAbGroupIsoΣ $
     isPropΣ (isPropIsAbGroup _ _ _) λ isAG →
     isPropΣ (isPropIsPseudolattice _) λ isPL →
     isPropΣ (isPropIsStrictOrder _) λ isSO →
-    isProp×
-      ( isPropΠ3 λ _ _ _ → isPL .IsPseudolattice.is-prop-valued _ _) $
-    isProp×
-      ( isPropΠ2 λ x y →
-        isOfHLevel≃ 1
-          ( IsPoset.is-prop-valued (IsPseudolattice.isPoset isPL) x y)
-          ( isProp¬ $ y < x)) $
-    isProp×
-      ( isPropΠ5 λ _ _ _ _ _ → isSO .IsStrictOrder.is-prop-valued _ _) $
-    isProp×
-      ( isPropΠ5 λ _ _ _ _ _ → isSO .IsStrictOrder.is-prop-valued _ _) $
-    isProp×
-      ( isPropΠ4 λ _ _ _ _ → isPL .IsPseudolattice.is-prop-valued _ _) $
-    isProp×
-      ( isPropΠ4 λ _ _ _ _ → isSO .IsStrictOrder.is-prop-valued _ _)
-      ( isPropΠ3 λ _ _ _ → PT.squash₁)
+    isProp× (isPropΠ3 λ _ _ _ → isPL .IsPseudolattice.is-prop-valued _ _) $
+    isProp× (isPropΠ2 λ x y → isOfHLevel≃ 1
+      (IsPoset.is-prop-valued (IsPseudolattice.isPoset isPL) x y)
+      (isProp¬ (y < x))) $
+    isProp× (isPropΠ5 λ _ _ _ _ _ → isSO .IsStrictOrder.is-prop-valued _ _) $
+    isProp× (isPropΠ5 λ _ _ _ _ _ → isSO .IsStrictOrder.is-prop-valued _ _) $
+    isProp× (isPropΠ4 λ _ _ _ _ → isPL .IsPseudolattice.is-prop-valued _ _) $
+    isProp× (isPropΠ4 λ _ _ _ _ → isSO .IsStrictOrder.is-prop-valued _ _)
+            (isPropΠ3 λ _ _ _ → PT.squash₁)

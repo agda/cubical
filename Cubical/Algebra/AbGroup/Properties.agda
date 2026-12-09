@@ -39,13 +39,13 @@ module AbGroupTheory (A : AbGroup ℓ) where
   implicitInverse : ∀ {a b} → a + b ≡ 0g → b ≡ - a
   implicitInverse b+a≡0 = invUniqueR b+a≡0
 
-  +-CancelL : (a b : fst A) → a + ((- a) + b) ≡ b
-  +-CancelL a b =
-    +Assoc a (- a) b ∙ cong (_+ b) (+InvR a) ∙ +IdL b
-
   plusMinus : (a b : fst A) → (a + b) - b ≡ a
   plusMinus a b =
     sym (+Assoc a b (- b)) ∙ cong (a +_) (+InvR b) ∙ +IdR a
+
+  plusMinus' : (a b : fst A) → a + ((- a) + b) ≡ b
+  plusMinus' a b =
+    +Assoc a (- a) b ∙ cong (_+ b) (+InvR a) ∙ +IdL b
 
   minusPlus : (a b : fst A) → (a - b) + b ≡ a
   minusPlus a b =
@@ -53,7 +53,7 @@ module AbGroupTheory (A : AbGroup ℓ) where
 
   +-Cancel : (a b : fst A) → a + (b - a) ≡ b
   +-Cancel a b =
-    cong (a +_) (+Comm b (- a)) ∙ +-CancelL a b
+    cong (a +_) (+Comm b (- a)) ∙ plusMinus' a b
 
   -Dist+ : (a b : fst A) → - (a + b) ≡ (- a) + (- b)
   -Dist+ a b = invDistr a b ∙ +Comm (- b) (- a)
