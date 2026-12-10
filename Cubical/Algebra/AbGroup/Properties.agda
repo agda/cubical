@@ -39,6 +39,38 @@ module AbGroupTheory (A : AbGroup ℓ) where
   implicitInverse : ∀ {a b} → a + b ≡ 0g → b ≡ - a
   implicitInverse b+a≡0 = invUniqueR b+a≡0
 
+  plusMinus : (a b : fst A) → (a + b) - b ≡ a
+  plusMinus a b =
+    sym (+Assoc a b (- b)) ∙ cong (a +_) (+InvR b) ∙ +IdR a
+
+  plusMinus' : (a b : fst A) → a + ((- a) + b) ≡ b
+  plusMinus' a b =
+    +Assoc a (- a) b ∙ cong (_+ b) (+InvR a) ∙ +IdL b
+
+  minusPlus : (a b : fst A) → (a - b) + b ≡ a
+  minusPlus a b =
+    sym (+Assoc a (- b) b) ∙ cong (a +_) (+InvL b) ∙ +IdR a
+
+  +-Cancel : (a b : fst A) → a + (b - a) ≡ b
+  +-Cancel a b =
+    cong (a +_) (+Comm b (- a)) ∙ plusMinus' a b
+
+  -Dist+ : (a b : fst A) → - (a + b) ≡ (- a) + (- b)
+  -Dist+ a b = invDistr a b ∙ +Comm (- b) (- a)
+
+  -AntiComm : (a b : fst A) → - (a - b) ≡ b - a
+  -AntiComm a b = invDistr a (- b) ∙ cong (_+ (- a)) (invInv b)
+
+  -Dist- : (a b : fst A) → - (a - b) ≡ (- a) - (- b)
+  -Dist- a b = -Dist+ a (- b)
+
+  -Cancel- : (a b : fst A) → a - (a - b) ≡ b
+  -Cancel- a b = cong (a +_) (-AntiComm a b) ∙ +-Cancel a b
+
+  minusPlusMinus : (a b c : fst A) → (a - b) + (b - c) ≡ a - c
+  minusPlusMinus a b c =
+    +Assoc (a - b) b (- c) ∙ cong (_+ (- c)) (minusPlus a b)
+
 addGroupHom : (A : AbGroup ℓ) (B : AbGroup ℓ') (ϕ ψ : AbGroupHom A B) → AbGroupHom A B
 fst (addGroupHom A B ϕ ψ) x = AbGroupStr._+_ (snd B) (ϕ .fst x) (ψ .fst x)
 snd (addGroupHom A B ϕ ψ) = makeIsGroupHom

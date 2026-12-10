@@ -4,6 +4,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 
 open import Cubical.Algebra.ArchimedeanField.Base
+open import Cubical.Algebra.OrderedAbGroup
+open import Cubical.Algebra.OrderedCommRing
 open import Cubical.Algebra.OrderedField
 open import Cubical.Algebra.OrderedField.PropertiesWithRationals
 
@@ -28,6 +30,10 @@ ArchimedeanField→Poset = OrderedField→Poset ∘ ArchimedeanField→OrderedFi
 
 ArchimedeanField→Quoset : ArchimedeanField ℓ ℓ' → Quoset ℓ ℓ'
 ArchimedeanField→Quoset = OrderedField→Quoset ∘ ArchimedeanField→OrderedField
+
+ArchimedeanField→OrderedAbGroup : ArchimedeanField ℓ ℓ' → OrderedAbGroup ℓ ℓ'
+ArchimedeanField→OrderedAbGroup =
+  OrderedCommRing→OrderedAbGroup ∘ ArchimedeanField→OrderedCommRing
 
 module _ (A : ArchimedeanField ℓ ℓ') where
   private

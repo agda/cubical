@@ -4,6 +4,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Function
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Structure
+open import Cubical.Foundations.Transport
 
 open import Cubical.Data.Sigma
 
@@ -20,7 +22,7 @@ open import Cubical.Algebra.Semigroup
 
 private
   variable
-    ℓ ℓ' ℓ'' : Level
+    ℓ ℓ' ℓ'' ℓ''' : Level
 
 module _
   {A : Type ℓ}
@@ -118,6 +120,15 @@ module MeetProperties (L≤ : Pseudolattice ℓ ℓ') where
   ≥→∧≡Right : b ≤ a → a ∧l b ≡ b
   ≥→∧≡Right = sym ∘ (_∙ ∧Comm) ∘ ≤→∧
 
+  ∧Mono : {a b c d : L} → a ≤ b → c ≤ d → a ∧l c ≤ b ∧l d
+  ∧Mono a≤b c≤d = ∧GLB (is-trans _ _ _ ∧≤L a≤b) (is-trans _ _ _ ∧≤R c≤d)
+
+  ∧MonoR : {a b c : L} → a ≤ b → a ∧l c ≤ b ∧l c
+  ∧MonoR a≤b = ∧Mono a≤b $ is-refl _
+
+  ∧MonoL : {a b c : L} → a ≤ b → c ∧l a ≤ c ∧l b
+  ∧MonoL a≤b = ∧Mono (is-refl _) a≤b
+
   Pseudolattice→Semigroup∧ : Semigroup ℓ
   Pseudolattice→Semigroup∧ .fst = L
   Pseudolattice→Semigroup∧ .snd .SemigroupStr._·_ = _∧l_
@@ -129,8 +140,65 @@ module JoinProperties (L≤ : Pseudolattice ℓ ℓ') where
       isMeet∧ to isJoin∨ ; ∧≤L to L≤∨ ; ∧≤R to R≤∨ ; isMeet→≡∧ to isJoin→≡∨
     ; ∧Comm to ∨Comm ; ∧Idem to ∨Idem ; ∧Assoc to ∨Assoc
     ; ≤≃∧ to ≤≃∨ ; ≤→∧ to ≤→∨ ; ≤→∧≡Left to ≥→∨≡Left ; ≥→∧≡Right to ≤→∨≡Right
-    ; ∧GLB to ∨LUB ; Pseudolattice→Semigroup∧ to Pseudolattice→Semigroup∨)
+    ; ∧GLB to ∨LUB ; ∧Mono to ∨Mono ; ∧MonoR to ∨MonoR ; ∧MonoL to ∨MonoL
+    ; Pseudolattice→Semigroup∧ to Pseudolattice→Semigroup∨)
 
 module PseudolatticeTheory (L≤ : Pseudolattice ℓ ℓ') where
   open MeetProperties L≤ public
   open JoinProperties L≤ public
+
+
+DualPseudolatticeEquiv : {L≤ : Pseudolattice ℓ ℓ'} {M≤ : Pseudolattice ℓ'' ℓ'''}
+                       → PseudolatticeEquiv L≤ M≤
+                       → PseudolatticeEquiv (DualPseudolattice L≤) (DualPseudolattice M≤)
+fst (DualPseudolatticeEquiv e) = fst e
+snd (DualPseudolatticeEquiv e) .IsPseudolatticeEquiv.pres≤ = flip (pres≤ (snd e))
+  where open IsPseudolatticeEquiv
+
+module _
+  {L≤ : Pseudolattice ℓ ℓ'} {M≤ : Pseudolattice ℓ'' ℓ'''}
+  (e : PseudolatticeEquiv L≤ M≤)
+  where
+  private
+    module L where
+      open PseudolatticeStr (snd L≤) public
+      open MeetProperties L≤ public
+    module M where
+      open PseudolatticeStr (snd M≤) public
+      open MeetProperties M≤ public
+
+  ≤equivFun≃invEq≤ : {m : ⟨ M≤ ⟩} {x : ⟨ L≤ ⟩}
+                   → m M.≤ equivFun (fst e) x ≃ invEq (fst e) m L.≤ x
+  ≤equivFun≃invEq≤ {m} {x} = compEquiv
+    (substEquiv (M._≤ equivFun (fst e) x) (sym (secEq (fst e) m)))
+    (invEquiv (IsPseudolatticeEquiv.pres≤ (snd e) (invEq (fst e) m) x))
+
+  pres∧ : (a b : ⟨ L≤ ⟩)
+        → equivFun (e .fst) (a L.∧l b) ≡ equivFun (fst e) a M.∧l equivFun (fst e) b
+  pres∧ a b = sym $ M.isMeet→≡∧
+    (equivFun (fst e) _) (fst ∘ equivFun isMeetImage) (snd ∘ equivFun isMeetImage)
+    (curry (invEq isMeetImage))
+    where
+    isMeetImage : {m : ⟨ M≤ ⟩}
+                → m M.≤ equivFun (fst e) (a L.∧l b)
+                ≃ (m M.≤ equivFun (fst e) a) × (m M.≤ equivFun (fst e) b)
+    isMeetImage {m} =
+      m M.≤ equivFun (fst e) (a L.∧l b)
+        ≃⟨ ≤equivFun≃invEq≤ ⟩
+      invEq (fst e) m L.≤ a L.∧l b
+        ≃⟨ L.isMeet∧ ⟩
+      (invEq (fst e) m L.≤ a) × (invEq (fst e) m L.≤ b)
+        ≃⟨ ≃-× (invEquiv ≤equivFun≃invEq≤) (invEquiv ≤equivFun≃invEq≤) ⟩
+      (m M.≤ equivFun (fst e) a) × (m M.≤ equivFun (fst e) b) ■
+
+module _
+  {L≤ : Pseudolattice ℓ ℓ'} {M≤ : Pseudolattice ℓ'' ℓ'''}
+  (e : PseudolatticeEquiv L≤ M≤)
+  where
+  private
+    module L = PseudolatticeStr (L≤ .snd)
+    module M = PseudolatticeStr (M≤ .snd)
+
+  pres∨ : (a b : ⟨ L≤ ⟩)
+        → equivFun (fst e) (a L.∨l b) ≡ equivFun (fst e) a M.∨l equivFun (fst e) b
+  pres∨ = pres∧ $ DualPseudolatticeEquiv e
