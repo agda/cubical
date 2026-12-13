@@ -75,7 +75,7 @@ open import Cubical.Homotopy.Connected
                             (isConnectedPathSⁿ (suc n) _ _) refl p .fst)))
     isContrUnit*)
 
--- π_n(S^m)
+-- π_n(S^m) as an abelian group
 πSphere : (n m : ℕ) → AbGroup₀
 πSphere 0 0 = (π 0 (S₊∙ 0)) ,
   subst AbGroupStr (sym (setTruncIdempotent isSetBool)) BoolAbGroupStr
@@ -125,11 +125,11 @@ isContrπSphereBelow n m (j , p) =
                (sphereConnected m))))
 
 πₙSᵐ≃0 : (n m : ℕ) → n < m → AbGroupEquiv (πSphere n m) (trivialAbGroup {ℓ-zero})
-πₙSᵐ≃0 0 zero p = ⊥.rec (¬-<-zero p)
+πₙSᵐ≃0 0 0 p = ⊥.rec (¬-<-zero p)
 πₙSᵐ≃0 0 (suc m) _ =
   isContr→≃0 (πSphere 0 (suc m)) (subst isContr (sym (π₀S¹⁺ m)) isContrUnit*)
-πₙSᵐ≃0 1 zero p = ⊥.rec (¬-<-zero p)
-πₙSᵐ≃0 1 (suc zero) p = ⊥.rec (<-irrefl p)
+πₙSᵐ≃0 1 0 p = ⊥.rec (¬-<-zero p)
+πₙSᵐ≃0 1 1 p = ⊥.rec (<-irrefl p)
 πₙSᵐ≃0 1 (suc (suc m)) _ =
   isContr→≃0 (πSphere 1 (suc (suc m))) (subst isContr (sym (π₁S²⁺ m)) isContrUnit*)
 πₙSᵐ≃0 (suc (suc n)) m p =
@@ -139,8 +139,7 @@ isContrπSphereBelow n m (j , p) =
 -- πₙ₊₁(S⁰) ≃ 0 and πₙ₊₂(S¹) ≃ 0
 
 πₙ₊₁S⁰≃0 : (n : ℕ) → AbGroupEquiv (πSphere (suc n) 0) (trivialAbGroup {ℓ-zero})
-πₙ₊₁S⁰≃0 zero =
-  isContr→≃0 (πSphere 1 0) (subst isContr (sym π₁S⁰) isContrUnit*)
+πₙ₊₁S⁰≃0 0       = isContr→≃0 (πSphere 1 0) (subst isContr (sym π₁S⁰) isContrUnit*)
 πₙ₊₁S⁰≃0 (suc n) =
   isContr→≃0 (πSphere (2 + n) 0)
     (πVanish 2 (suc (suc n)) ((suc n) , cong suc (+-comm n 2)) isSetBool)
@@ -153,8 +152,8 @@ isContrπSphereBelow n m (j , p) =
 ------------------------------------------------------------------------
 -- πₙ₊₁(Sⁿ⁺¹) ≃ ℤ
 
-πₙ₊₁Sⁿ⁺¹≃ℤ : (n : ℕ) → AbGroupEquiv (πSphere (suc n) (suc n)) ℤAbGroup
-πₙ₊₁Sⁿ⁺¹≃ℤ zero = GroupIso→GroupEquiv (πₙSⁿ≅ℤ 0)
+πₙ₊₁Sⁿ⁺¹≃ℤ : (n : ℕ) → AbGroupEquiv (πSphere (1 + n) (1 + n)) ℤAbGroup
+πₙ₊₁Sⁿ⁺¹≃ℤ 0       = GroupIso→GroupEquiv (πₙSⁿ≅ℤ 0)
 πₙ₊₁Sⁿ⁺¹≃ℤ (suc n) = GroupIso→GroupEquiv (πₙSⁿ≅ℤ (suc n))
 
 ------------------------------------------------------------------------
@@ -176,9 +175,9 @@ isContrπSphereBelow n m (j , p) =
 -- Freudenthal: πₙ₊₁(Sᵐ⁺¹) ≃ πₙ₊₂(Sᵐ⁺²) for n < 2m
 
 πSphereSuspEquiv : (n m : ℕ) → n < m + m
-  → AbGroupEquiv (πSphere (suc n) (suc m)) (πSphere (2 + n) (2 + m))
-πSphereSuspEquiv zero zero p = ⊥.rec (¬-<-zero p)
-πSphereSuspEquiv zero (suc m) _ =
+  → AbGroupEquiv (πSphere (1 + n) (1 + m)) (πSphere (2 + n) (2 + m))
+πSphereSuspEquiv 0 0 p       = ⊥.rec (¬-<-zero p)
+πSphereSuspEquiv 0 (suc m) _ =
   compGroupEquiv (πₙSᵐ≃0 1 (2 + m) (m , +-comm m 2))
                  (invGroupEquiv (πₙSᵐ≃0 2 (3 + m) (m , +-comm m 3)))
 πSphereSuspEquiv (suc n) m p =
@@ -207,7 +206,7 @@ isContrπSphereBelow n m (j , p) =
 -- πₙ₊₄(Sⁿ⁺³) ≃ ℤ/2
 
 πₙ₊₄Sⁿ⁺³≃ℤ/2 : (n : ℕ) → AbGroupEquiv (πSphere (4 + n) (3 + n)) (ℤAbGroup/ 2)
-πₙ₊₄Sⁿ⁺³≃ℤ/2 zero = π₄S³≃ℤ/2
+πₙ₊₄Sⁿ⁺³≃ℤ/2 0       = π₄S³≃ℤ/2
 πₙ₊₄Sⁿ⁺³≃ℤ/2 (suc n) =
   compGroupEquiv
     (invGroupEquiv
