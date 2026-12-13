@@ -35,6 +35,7 @@ open import Cubical.Algebra.Group.QuotientGroup
 open import Cubical.Data.Int.Properties
 open import Cubical.Algebra.AbGroup.Instances.DirectProduct
 open import Cubical.Algebra.IntegerMatrix.FreeAbGroupHom
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 open Coefficient ℤCommRing renaming (_⋆_ to _✦_)
 
@@ -432,7 +433,7 @@ indFP P pr bas prod A = PT.rec (pr A)
             (invGroupIso (isFP→isFPGroupNormalForm FP .snd .snd))))
               (main _ _)
  where
- lem : AbGroupEquiv (ℤAbGroup/ 1) (trivialAbGroup {ℓ-zero})
+ lem : AbGroupEquiv (ℤAbGroup/ 1) (UnitAbGroup {ℓ-zero})
  fst lem = isContr→Equiv FinAlt.isContrFin1 (tt* , (λ {tt* → refl}))
  snd lem = makeIsGroupHom λ _ _ → refl
 
@@ -451,7 +452,7 @@ indFP' {ℓ'} {ℓ} P prop bas prod A fpA = PT.rec (prop A) main fpA
     open Iso
 
     LiftGroup : AbGroup ℓ-zero → AbGroup ℓ'
-    LiftGroup G = dirProdAb G (trivialAbGroup {ℓ'})     -- Owen's trick
+    LiftGroup G = dirProdAb G (UnitAbGroup {ℓ'})     -- Owen's trick
 
     LiftGroupIso : (G : AbGroup ℓ-zero) → AbGroupIso G (LiftGroup G)
     LiftGroupIso G .fst = invIso rUnit*×Iso

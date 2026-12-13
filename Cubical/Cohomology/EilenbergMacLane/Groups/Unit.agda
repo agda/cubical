@@ -16,6 +16,7 @@ open import Cubical.Data.Nat
 
 open import Cubical.Algebra.Group.MorphismProperties
 open import Cubical.Algebra.AbGroup.Base
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 open import Cubical.HITs.SetTruncation as ST
 open import Cubical.HITs.Truncation as Trunc
@@ -38,6 +39,6 @@ snd (isContr-Hⁿ⁺¹[Unit,G] {G = G} n) =
         (isConnectedEM (suc n)) (0ₖ (suc n)) (f tt) .fst)
 
 Hⁿ⁺¹[Unit,G]≅0 : ∀ {ℓ} {G : AbGroup ℓ} (n : ℕ)
-  → AbGroupEquiv (coHomGr (suc n) G Unit) (trivialAbGroup {ℓ = ℓ})
+  → AbGroupEquiv (coHomGr (suc n) G Unit) (UnitAbGroup {ℓ = ℓ})
 fst (Hⁿ⁺¹[Unit,G]≅0 {G = G} n) = isoToEquiv (isContr→Iso (isContr-Hⁿ⁺¹[Unit,G] n) isContrUnit*)
 snd (Hⁿ⁺¹[Unit,G]≅0 n) = makeIsGroupHom λ _ _ → refl

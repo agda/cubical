@@ -27,6 +27,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Algebra.Group.MorphismProperties
 open import Cubical.Algebra.AbGroup.Base
 open import Cubical.Algebra.AbGroup.Instances.DirectProduct
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 
 open import Cubical.HITs.SetTruncation as ST
@@ -221,7 +222,7 @@ H²[T²,G]≅G G = compGroupEquiv (GroupIso→GroupEquiv theIso) (Hⁿ[Sⁿ,G]�
                                   (cong (λ y → elimFunT²' {G = G} 1 q (x , y)) loop)
 
 H³⁺ⁿ[T²,G]≅0 : ∀ {ℓ} (G : AbGroup ℓ) (n : ℕ)
-  → AbGroupEquiv (coHomGr (3 + n) G (S¹ × S¹)) (trivialAbGroup {ℓ})
+  → AbGroupEquiv (coHomGr (3 + n) G (S¹ × S¹)) (UnitAbGroup {ℓ})
 fst (H³⁺ⁿ[T²,G]≅0 G n) =
   isoToEquiv (isContr→Iso
            (0ₕ (3 + n)

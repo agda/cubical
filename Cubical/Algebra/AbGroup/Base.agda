@@ -273,18 +273,6 @@ dirProdAb A B =
                  λ p q → ΣPathP (+Comm (isAbGroup (snd A)) _ _
                                 , +Comm (isAbGroup (snd B)) _ _)
 
-trivialAbGroup : ∀ {ℓ} → AbGroup ℓ
-fst trivialAbGroup = Unit*
-0g (snd trivialAbGroup) = tt*
-_+_ (snd trivialAbGroup) _ _ = tt*
-(- snd trivialAbGroup) _ = tt*
-isAbGroup (snd trivialAbGroup) = makeIsAbGroup
-                                 (isProp→isSet isPropUnit*)
-                                 (λ _ _ _ → refl)
-                                 (λ _ → refl)
-                                 (λ _ → refl)
-                                 (λ _ _ → refl)
-
 -- useful lemma
 -- duplicate propeerties => this file should be split !
 move4 : ∀ {ℓ} {A : Type ℓ} (x y z w : A) (_+_ : A → A → A)

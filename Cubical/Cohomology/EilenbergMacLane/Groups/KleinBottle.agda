@@ -38,6 +38,7 @@ open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.AbGroup
 open import Cubical.Algebra.AbGroup.Instances.DirectProduct
 open import Cubical.Algebra.AbGroup.Instances.IntMod
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 open import Cubical.HITs.KleinBottle renaming (rec to KleinFun)
 open import Cubical.HITs.SetTruncation as ST
@@ -540,5 +541,5 @@ H²[K²,G]≅G/2 : (G : AbGroup ℓ)
 H²[K²,G]≅G/2 G = compGroupEquiv (H²⁺ⁿ[K²,G]≅H²⁺ⁿ[RP²,G] G 0) (H²[RP²,G]≅G/2 G)
 
 H³⁺ⁿ[K²,G]≅0 : (n : ℕ) (G : AbGroup ℓ)
-  → AbGroupEquiv (coHomGr (3 +ℕ n) G KleinBottle) (trivialAbGroup {ℓ})
+  → AbGroupEquiv (coHomGr (3 +ℕ n) G KleinBottle) (UnitAbGroup {ℓ})
 H³⁺ⁿ[K²,G]≅0 n G = compGroupEquiv (H²⁺ⁿ[K²,G]≅H²⁺ⁿ[RP²,G] G (suc n)) (H³⁺ⁿ[RP²,G]≅0 G n)

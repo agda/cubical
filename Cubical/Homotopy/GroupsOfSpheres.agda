@@ -42,6 +42,7 @@ open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.Group.MorphismProperties
 open import Cubical.Algebra.Group.Instances.Unit
 open import Cubical.Algebra.Group.Instances.IntMod
+open import Cubical.Algebra.AbGroup.Instances.Unit
 open import Cubical.HITs.S1
 open import Cubical.HITs.Sn
 open import Cubical.HITs.SetTruncation as ST
@@ -55,25 +56,21 @@ open import Cubical.Homotopy.Group.Pi4S3.BrunerieNumber
 open import Cubical.Homotopy.HopfInvariant.Brunerie using (Brunerie≡2)
 open import Cubical.Homotopy.Connected
 
-π₀S¹⁺ : (n : ℕ) → π 0 (S₊∙ (suc n)) ≡ Unit*
-π₀S¹⁺ n = ua (isContr→Equiv (∣ ptSn (suc n) ∣₂
-  , (ST.elim (λ _ → isSetPathImplicit)
-             (sphereElim n (λ _ → isProp→isOfHLevelSuc n (squash₂ _ _)) refl)))
-    isContrUnit*)
+isContrπ₀S¹⁺ : (n : ℕ) → isContr (π 0 (S₊∙ (suc n)))
+isContrπ₀S¹⁺ n = ∣ ptSn (suc n) ∣₂
+  , ST.elim (λ _ → isSetPathImplicit)
+            (sphereElim n (λ _ → isProp→isOfHLevelSuc n (squash₂ _ _)) refl)
 
-π₁S⁰ : π 1 (S₊∙ 0) ≡ Unit*
-π₁S⁰ = ua (isContr→Equiv
-            (isContr→isContrSetTrunc (refl , (λ p → isSetBool _ _ _ _)))
-            isContrUnit*)
+isContrπ₁S⁰ : isContr (π 1 (S₊∙ 0))
+isContrπ₁S⁰ = isContr→isContrSetTrunc (refl , (λ p → isSetBool _ _ _ _))
 
-π₁S²⁺ : (n : ℕ) → π 1 (S₊∙ (suc (suc n))) ≡ Unit*
-π₁S²⁺ n = ua (isContr→Equiv (∣ refl ∣₂
-  , (ST.elim (λ _ → isSetPathImplicit)
-             λ p → TR.rec (isProp→isOfHLevelSuc n (squash₂ _ _))
-                           (cong ∣_∣₂)
-                           (isConnectedPath (suc n)
-                            (isConnectedPathSⁿ (suc n) _ _) refl p .fst)))
-    isContrUnit*)
+isContrπ₁S²⁺ : (n : ℕ) → isContr (π 1 (S₊∙ (suc (suc n))))
+isContrπ₁S²⁺ n = ∣ refl ∣₂
+  , ST.elim (λ _ → isSetPathImplicit)
+            λ p → TR.rec (isProp→isOfHLevelSuc n (squash₂ _ _))
+                          (cong ∣_∣₂)
+                          (isConnectedPath (suc n)
+                           (isConnectedPathSⁿ (suc n) _ _) refl p .fst)
 
 -- π_n(S^m) as an abelian group
 πSphere : (n m : ℕ) → AbGroup₀
@@ -81,22 +78,17 @@ open import Cubical.Homotopy.Connected
   subst AbGroupStr (sym (setTruncIdempotent isSetBool)) BoolAbGroupStr
 πSphere 0 (suc m) =
   (π 0 (S₊∙ (suc m))) ,
-  subst AbGroupStr (sym (π₀S¹⁺ m)) (trivialAbGroup .snd)
+  contrAbGroupStr (isContrπ₀S¹⁺ m)
 πSphere 1 0 =
   (π 1 (S₊∙ 0)) ,
-  subst AbGroupStr (sym π₁S⁰) (trivialAbGroup .snd)
+  contrAbGroupStr isContrπ₁S⁰
 πSphere 1 1 =
   Group→AbGroup (πGr 0 (S₊∙ 1))
                 (ST.elim2 (λ _ _ → isSetPathImplicit) λ p q → cong ∣_∣₂ (comm-ΩS¹ p q))
 πSphere 1 (suc (suc m)) =
   π 1 (S₊∙ (suc (suc m))) ,
-  subst AbGroupStr (sym (π₁S²⁺ m)) (trivialAbGroup .snd)
+  contrAbGroupStr (isContrπ₁S²⁺ m)
 πSphere (suc (suc n)) m = πAb n (S₊∙ m)
-
--- An abelian group with contractible carrier is trivial
-private
-  isContr→≃0 : (A : AbGroup₀) → isContr (fst A) → AbGroupEquiv A (trivialAbGroup {ℓ-zero})
-  isContr→≃0 A c = GroupIso→GroupEquiv (compGroupIso (contrGroupIsoUnit c) UnitGroupIsoUnit)
 
 ------------------------------------------------------------------------
 -- π₀(S⁰) ≃ ℤ/2
@@ -124,30 +116,28 @@ isContrπSphereBelow n m (j , p) =
                (sym (+-suc j (suc (2 + n)) ∙ cong suc p))
                (sphereConnected m))))
 
-πₙSᵐ≃0 : (n m : ℕ) → n < m → AbGroupEquiv (πSphere n m) (trivialAbGroup {ℓ-zero})
+πₙSᵐ≃0 : (n m : ℕ) → n < m → AbGroupEquiv (πSphere n m) (UnitAbGroup {ℓ-zero})
 πₙSᵐ≃0 0 0 p = ⊥.rec (¬-<-zero p)
 πₙSᵐ≃0 0 (suc m) _ =
-  isContr→≃0 (πSphere 0 (suc m)) (subst isContr (sym (π₀S¹⁺ m)) isContrUnit*)
+  contrAbGroupEquivUnit (isContrπ₀S¹⁺ m)
 πₙSᵐ≃0 1 0 p = ⊥.rec (¬-<-zero p)
 πₙSᵐ≃0 1 1 p = ⊥.rec (<-irrefl p)
 πₙSᵐ≃0 1 (suc (suc m)) _ =
-  isContr→≃0 (πSphere 1 (suc (suc m))) (subst isContr (sym (π₁S²⁺ m)) isContrUnit*)
+  contrAbGroupEquivUnit (isContrπ₁S²⁺ m)
 πₙSᵐ≃0 (suc (suc n)) m p =
-  isContr→≃0 (πSphere (2 + n) m) (isContrπSphereBelow n m p)
+  contrAbGroupEquivUnit (isContrπSphereBelow n m p)
 
 ------------------------------------------------------------------------
 -- πₙ₊₁(S⁰) ≃ 0 and πₙ₊₂(S¹) ≃ 0
 
-πₙ₊₁S⁰≃0 : (n : ℕ) → AbGroupEquiv (πSphere (suc n) 0) (trivialAbGroup {ℓ-zero})
-πₙ₊₁S⁰≃0 0       = isContr→≃0 (πSphere 1 0) (subst isContr (sym π₁S⁰) isContrUnit*)
+πₙ₊₁S⁰≃0 : (n : ℕ) → AbGroupEquiv (πSphere (suc n) 0) (UnitAbGroup {ℓ-zero})
+πₙ₊₁S⁰≃0 0       = contrAbGroupEquivUnit isContrπ₁S⁰
 πₙ₊₁S⁰≃0 (suc n) =
-  isContr→≃0 (πSphere (2 + n) 0)
-    (πVanish 2 (suc (suc n)) ((suc n) , cong suc (+-comm n 2)) isSetBool)
+  contrAbGroupEquivUnit (πVanish 2 (suc (suc n)) ((suc n) , cong suc (+-comm n 2)) isSetBool)
 
-πₙ₊₂S¹≃0 : (n : ℕ) → AbGroupEquiv (πSphere (2 + n) 1) (trivialAbGroup {ℓ-zero})
+πₙ₊₂S¹≃0 : (n : ℕ) → AbGroupEquiv (πSphere (2 + n) 1) (UnitAbGroup {ℓ-zero})
 πₙ₊₂S¹≃0 n =
-  isContr→≃0 (πSphere (2 + n) 1)
-    (πVanish 3 (suc (suc n)) (n , +-comm n 3) isGroupoidS¹)
+  contrAbGroupEquivUnit (πVanish 3 (suc (suc n)) (n , +-comm n 3) isGroupoidS¹)
 
 ------------------------------------------------------------------------
 -- πₙ₊₁(Sⁿ⁺¹) ≃ ℤ
