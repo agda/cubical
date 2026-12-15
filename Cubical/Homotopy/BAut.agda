@@ -17,6 +17,8 @@ Contents:
   * the loop space of BAut Y at its base point is the type of automorphisms
     of Y, and the equivalence takes composition of automorphisms to
     concatenation of loops
+  * BAut Y is equivalent to TypeEqvTo ℓ Y from Cubical.Structures.TypeEqvTo,
+    the type of types that are merely equivalent to Y, by univalence
   * BAut Y is connected
 
 -}
@@ -38,6 +40,8 @@ open import Cubical.HITs.Truncation using (setTruncTrunc2Iso)
 
 open import Cubical.Homotopy.Connected
 open import Cubical.Homotopy.Loopspace
+
+open import Cubical.Structures.TypeEqvTo
 
 private
   variable
@@ -115,6 +119,23 @@ module _ {Y : Type ℓ} where
   loopBAutComp e f =
     cong (BAutPath {Z = baseBAut} {Z' = baseBAut}) (uaCompEquiv e f)
     ∙ BAutPathComp baseBAut baseBAut baseBAut (ua e) (ua f)
+
+  ----------------------------------------------------------------------------
+  -- Comparison with TypeEqvTo
+
+  -- By univalence, being merely equal to Y is the same as being merely
+  -- equivalent to Y, so BAut Y is TypeEqvTo ℓ Y
+  BAut≃TypeEqvTo : BAut Y ≃ TypeEqvTo ℓ Y
+  BAut≃TypeEqvTo = Σ-cong-equiv-snd (λ Z → propTrunc≃ univalence)
+
+  -- The equivalence does not change the underlying type
+  BAut≃TypeEqvTo-fst : (Z : BAut Y) → fst (equivFun BAut≃TypeEqvTo Z) ≡ fst Z
+  BAut≃TypeEqvTo-fst Z = refl
+
+  -- The base point corresponds to Y together with the identity equivalence
+  BAut≃TypeEqvTo-base
+    : equivFun BAut≃TypeEqvTo baseBAut ≡ (Y , ∣ idEquiv Y ∣₁)
+  BAut≃TypeEqvTo-base = ΣPathP (refl , squash₁ _ _)
 
   ----------------------------------------------------------------------------
   -- Connectedness
