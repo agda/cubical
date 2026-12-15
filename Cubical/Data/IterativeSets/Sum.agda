@@ -1,5 +1,3 @@
-{-# OPTIONS --lossy-unification #-}
-
 module Cubical.Data.IterativeSets.Sum where
 
 open import Cubical.Foundations.Prelude
@@ -45,16 +43,17 @@ private
         fla≢frb : (a : El⁰ x) (b : El⁰ y) → ¬ fl a ≡ fr b
         fla≢frb a b fla≡frb = empty⁰≢unit⁰ (orderedPair⁰≡orderedPair⁰ .fst fla≡frb .fst)
 
-        femb : isEmbedding f
-        femb = isEmbeddingPair fl fr embfl embfr fla≢frb
+        opaque
+            femb : isEmbedding f
+            femb = isEmbeddingPair fl fr embfl embfr fla≢frb
 
 _+⁰_ : V⁰ {ℓ} → V⁰ {ℓ} → V⁰ {ℓ}
-x +⁰ y = fromEmb E
+_+⁰_ {ℓ} x y = fromEmb E
   where
-    E : Embedding V⁰ _
+    E : Embedding (V⁰ {ℓ}) ℓ
     E .fst = El⁰ x ⊎ El⁰ y
-    E .snd .fst = f
-    E .snd .snd = femb
+    E .snd .fst = f {x = x} {y = y}
+    E .snd .snd = femb {x = x} {y = y}
 
 El⁰+⁰Is⊎ : {x y : V⁰ {ℓ}} → El⁰ (x +⁰ y) ≡ El⁰ x ⊎ El⁰ y
 El⁰+⁰Is⊎ = refl

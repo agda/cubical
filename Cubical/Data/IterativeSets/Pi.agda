@@ -1,5 +1,3 @@
-{-# OPTIONS --lossy-unification #-}
-
 module Cubical.Data.IterativeSets.Pi where
 
 open import Cubical.Foundations.Prelude
@@ -34,8 +32,9 @@ module GraphElements {ℓ : Level} {x : V⁰ {ℓ}} {y : El⁰ {ℓ} x → V⁰ 
                           {x = elements x a} {y = elements (y a) (Φ a)}
                           {a = elements x b} {b = elements (y b) (Φ b)} .fst p))
 
-    emb : isEmbedding (graphEl⁰ Φ)
-    emb = injEmbedding {A = El⁰ x} {B = V⁰ {ℓ}} isSetV⁰ inj
+    opaque
+      emb : isEmbedding (graphEl⁰ Φ)
+      emb = injEmbedding {A = El⁰ x} {B = V⁰ {ℓ}} isSetV⁰ inj
 
   graphEl⁰-inj' : (Φ Ψ : (a : El⁰ {ℓ} x) → El⁰ {ℓ} (y a)) (a : El⁰ x)
                    → graphEl⁰ Φ ≡ graphEl⁰ Ψ → Φ a ≡ Ψ a
@@ -73,52 +72,31 @@ module Graph {ℓ : Level} {x : V⁰ {ℓ}} {y : El⁰ {ℓ} x → V⁰ {ℓ}} w
   graph⁰-inj : Inj graph⁰
   graph⁰-inj {Φ} {Ψ} p = graphEl⁰-inj P
     where
-      F : ((z : V⁰) → z ∈⁰ graph⁰ Φ → z ∈⁰ graph⁰ Ψ)
-           × ((z : V⁰) → z ∈⁰ graph⁰ Ψ → z ∈⁰ graph⁰ Φ)
-      F = ≡V⁰-≃-≃V⁰ {x = graph⁰ Φ} {y = graph⁰ Ψ} .fst p
-
       F₂ : (z : V⁰) → z ∈⁰ graph⁰ Ψ → z ∈⁰ graph⁰ Φ
-      F₂ = F .snd
+      F₂ = ≡V⁰-≃-≃V⁰ {x = graph⁰ Φ} {y = graph⁰ Ψ} .fst p .snd
 
-      module _ (a : El⁰ x) where
-        s : V⁰
-        s = graphEl⁰ Ψ a
+      -- matching on the membership proof typechecks much faster than projecting from it
+      pointwise : (a : El⁰ x) → graphEl⁰ Ψ a ∈⁰ graph⁰ Φ → graphEl⁰ Φ a ≡ graphEl⁰ Ψ a
+      pointwise a (a' , q) = subst (λ m → graphEl⁰ Φ m ≡ graphEl⁰ Ψ a) a'≡a q
+        where
+          els≡ : elements x a' ≡ elements x a
+          els≡ = orderedPair⁰≡orderedPair⁰ {x = elements x a'} {y = elements (y a') (Φ a')}
+                                           {a = elements x a } {b = elements (y a)  (Ψ a) } .fst q .fst
 
-        s∈Ψ : s ∈⁰ graph⁰ Ψ
-        s∈Ψ .fst = a
-        s∈Ψ .snd = refl
-
-        s∈Φ : s ∈⁰ graph⁰ Φ
-        s∈Φ = F₂ s s∈Ψ
-
-        a' : El⁰ x
-        a' = s∈Φ .fst
-
-        graphEl⁰≡' : graphEl⁰ Φ a' ≡ graphEl⁰ Ψ a
-        graphEl⁰≡' = s∈Φ .snd
-
-        els≡ : elements x a' ≡ elements x a
-        els≡ = orderedPair⁰≡orderedPair⁰ {x = elements x a'} {y = elements (y a') (Φ a')}
-                                         {a = elements x a } {b = elements (y a)  (Ψ a) } .fst graphEl⁰≡' .fst
-
-        a'≡a : a' ≡ a
-        a'≡a = isEmbedding→Inj {A = El⁰ x} {B = V⁰ {ℓ}} {f = elements x}
-                (isEmbedding-elements x) a' a els≡
-
-        graphEl⁰≡ : graphEl⁰ Φ a ≡ graphEl⁰ Ψ a
-        graphEl⁰≡ = subst (λ m → graphEl⁰ Φ m ≡ graphEl⁰ Ψ a) a'≡a graphEl⁰≡'
+          a'≡a : a' ≡ a
+          a'≡a = isEmbedding→Inj {A = El⁰ x} {B = V⁰ {ℓ}} {f = elements x}
+                  (isEmbedding-elements x) a' a els≡
 
       P : graphEl⁰ Φ ≡ graphEl⁰ Ψ
-      P = funExt graphEl⁰≡
+      P = funExt λ a → pointwise a (F₂ (graphEl⁰ Ψ a) (a , refl))
 
-  graph⁰-emb : isEmbedding graph⁰
-  graph⁰-emb = injEmbedding {A = (a : El⁰ x) → El⁰ (y a)} {B = V⁰} {f = graph⁰} (isSetV⁰ {ℓ}) graph⁰-inj
+  opaque
+    graph⁰-emb : isEmbedding graph⁰
+    graph⁰-emb = injEmbedding {A = (a : El⁰ x) → El⁰ (y a)} {B = V⁰} {f = graph⁰} (isSetV⁰ {ℓ}) graph⁰-inj
 
 private
   variable
     ℓ : Level
-    x : V⁰ {ℓ}
-    y : El⁰ x → V⁰ {ℓ}
 
 Π⁰ : (x : V⁰ {ℓ}) → (El⁰ x → V⁰ {ℓ}) → V⁰ {ℓ}
 Π⁰ {ℓ} x y = fromEmb E
@@ -128,7 +106,7 @@ private
     E .snd .fst = Graph.graph⁰ {ℓ} {x} {y}
     E .snd .snd = Graph.graph⁰-emb {ℓ} {x} {y}
 
-El⁰Π⁰isΠ : El⁰ (Π⁰ x y) ≡ ((a : El⁰ x) → El⁰ (y a))
+El⁰Π⁰isΠ : {x : V⁰ {ℓ}} {y : El⁰ x → V⁰ {ℓ}} → El⁰ (Π⁰ x y) ≡ ((a : El⁰ x) → El⁰ (y a))
 El⁰Π⁰isΠ = refl
 
 _→⁰_ : V⁰ {ℓ} → V⁰ {ℓ} → V⁰ {ℓ}
