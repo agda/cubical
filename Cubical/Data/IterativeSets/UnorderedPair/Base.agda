@@ -1,3 +1,5 @@
+-- This module provides unordered pairs {x , y} of two distinct iterative sets
+
 module Cubical.Data.IterativeSets.UnorderedPair.Base where
 
 open import Cubical.Foundations.Prelude
@@ -5,15 +7,14 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Foundations.Function
+open import Cubical.Foundations.Path
 open import Cubical.Foundations.Univalence
 open import Cubical.Functions.Embedding
 open import Cubical.Data.Sum
-open import Cubical.Data.Sum.Properties
 open import Cubical.Data.Bool
 open import Cubical.Data.Sigma
-open import Cubical.Data.Empty renaming (elim to ⊥-elim)
-open import Cubical.Relation.Nullary using (¬_)
+open import Cubical.Data.Empty as ⊥
+open import Cubical.Relation.Nullary using (¬_ ; isProp¬)
 
 open import Cubical.Data.IterativeSets.Base
 
@@ -31,8 +32,8 @@ private
     isEmbedding-pairElements x y x≢y = injEmbedding isSetV⁰ inj
       where
         inj : {a b : Bool*} → pairElements x y a ≡ pairElements x y b → a ≡ b
-        inj {lift false} {lift true} x≡y = ⊥-elim (x≢y x≡y)
-        inj {lift true} {lift false} y≡x = ⊥-elim (x≢y (sym y≡x))
+        inj {lift false} {lift true} x≡y = ⊥.rec (x≢y x≡y)
+        inj {lift true} {lift false} y≡x = ⊥.rec (x≢y (sym y≡x))
         inj {lift false} {lift false} _ = refl
         inj {lift true} {lift true} _ = refl
 
@@ -79,38 +80,25 @@ unorderedPair⁰-is-unordered-pair {x = x} {y = y} {z = z} {x≢y = x≢y} = iso
 
 unorderedPair⁰-is-unordered-pair-sym : {x y z : V⁰ {ℓ}} {x≢y : ¬ (x ≡ y)}
                                          → ((z ∈⁰ (unorderedPair⁰ x y x≢y)) ≃ ((z ≡ x) ⊎ (z ≡ y)))
-unorderedPair⁰-is-unordered-pair-sym {x = x} {y = y} {z = z} {x≢y = x≢y} = isoToEquiv isom
-    where
-        isom : Iso (z ∈⁰ unorderedPair⁰ x y x≢y) ((z ≡ x) ⊎ (z ≡ y))
-        isom .Iso.fun (lift false , q) = inl (sym q)
-        isom .Iso.fun (lift true , q) = inr (sym q)
-        isom .Iso.inv (inl _) .fst = lift false
-        isom .Iso.inv (inl q) .snd = sym q
-        isom .Iso.inv (inr _) .fst = lift true
-        isom .Iso.inv (inr q) .snd = sym q
-        isom .Iso.sec (inl _) = refl
-        isom .Iso.sec (inr _) = refl
-        isom .Iso.ret (lift false , _) = refl
-        isom .Iso.ret (lift true , _) = refl
+unorderedPair⁰-is-unordered-pair-sym {x≢y = x≢y} =
+  compEquiv (unorderedPair⁰-is-unordered-pair {x≢y = x≢y})
+            (⊎-equiv (isoToEquiv symIso) (isoToEquiv symIso))
 
 unorderedPair⁰-≢-witness-agnostic : {x y : V⁰ {ℓ}} (x≢y₁ x≢y₂ : ¬ (x ≡ y))
                                       → unorderedPair⁰ x y x≢y₁ ≡ unorderedPair⁰ x y x≢y₂
-unorderedPair⁰-≢-witness-agnostic {x = x} {y = y} x≢y₁ x≢y₂ = cong (unorderedPair⁰ x y) x≢y₁≡x≢y₂
-    where
-        x≢y₁≡x≢y₂ : x≢y₁ ≡ x≢y₂
-        x≢y₁≡x≢y₂ = isProp→ (λ ()) x≢y₁ x≢y₂
+unorderedPair⁰-≢-witness-agnostic {x = x} {y = y} x≢y₁ x≢y₂ =
+  cong (unorderedPair⁰ x y) (isProp¬ (x ≡ y) x≢y₁ x≢y₂)
 
 private
-  -- maybe switch a and x, as well as b and y to make it closer to the place where we use it later
   module _ {A : Type ℓ} (a b x y : A) (a≢b : ¬ a ≡ b) where
     ⊎-×-≡-distr : Iso (((a ≡ x) ⊎ (a ≡ y))
                         × ((b ≡ x) ⊎ (b ≡ y)))
                       (((a ≡ x) × (b ≡ y))
                         ⊎ ((a ≡ y) × (b ≡ x)))
-    ⊎-×-≡-distr .Iso.fun (inl a≡x , inl b≡x) = ⊥-elim (a≢b (a≡x ∙ sym b≡x))
+    ⊎-×-≡-distr .Iso.fun (inl a≡x , inl b≡x) = ⊥.rec (a≢b (a≡x ∙ sym b≡x))
     ⊎-×-≡-distr .Iso.fun (inl a≡x , inr b≡y) = inl (a≡x , b≡y)
     ⊎-×-≡-distr .Iso.fun (inr a≡y , inl b≡x) = inr (a≡y , b≡x)
-    ⊎-×-≡-distr .Iso.fun (inr a≡y , inr b≡y) = ⊥-elim (a≢b (a≡y ∙ sym b≡y))
+    ⊎-×-≡-distr .Iso.fun (inr a≡y , inr b≡y) = ⊥.rec (a≢b (a≡y ∙ sym b≡y))
 
     ⊎-×-≡-distr .Iso.inv (inl (a≡x , b≡y)) .fst = inl a≡x
     ⊎-×-≡-distr .Iso.inv (inl (a≡x , b≡y)) .snd = inr b≡y
@@ -120,17 +108,16 @@ private
     ⊎-×-≡-distr .Iso.sec (inl _) = refl
     ⊎-×-≡-distr .Iso.sec (inr _) = refl
 
-    ⊎-×-≡-distr .Iso.ret (inl a≡x , inl b≡x) = ⊥-elim {A = λ _ → ⊎-×-≡-distr .Iso.inv (⊎-×-≡-distr .Iso.fun (inl a≡x , inl b≡x)) ≡ (inl a≡x , inl b≡x)} (a≢b (a≡x ∙ sym b≡x))
+    ⊎-×-≡-distr .Iso.ret (inl a≡x , inl b≡x) = ⊥.rec (a≢b (a≡x ∙ sym b≡x))
     ⊎-×-≡-distr .Iso.ret (inl x , inr x₁) = refl
     ⊎-×-≡-distr .Iso.ret (inr x , inl x₁) = refl
-    ⊎-×-≡-distr .Iso.ret (inr a≡y , inr b≡y) = ⊥-elim {A = λ _ → Iso.inv ⊎-×-≡-distr (Iso.fun ⊎-×-≡-distr (inr a≡y , inr b≡y))
-      ≡ (inr a≡y , inr b≡y)} (a≢b (a≡y ∙ sym b≡y))
+    ⊎-×-≡-distr .Iso.ret (inr a≡y , inr b≡y) = ⊥.rec (a≢b (a≡y ∙ sym b≡y))
 
 unorderedPair⁰≡unorderedPair⁰ : {x y a b : V⁰ {ℓ}} {x≢y : ¬ (x ≡ y)} {a≢b : ¬ (a ≡ b)}
                                 → ((unorderedPair⁰ x y x≢y ≡ unorderedPair⁰ a b a≢b)
                                     ≃ (((x ≡ a) × (y ≡ b)) ⊎ ((x ≡ b) × (y ≡ a))))
-unorderedPair⁰≡unorderedPair⁰ {x = x} {y = y} {a = a} {b = b} {x≢y = x≢y} {a≢b = a≢b}
-                                              = compEquiv (compEquiv ≡V⁰-≃-≃V⁰' (compEquiv L M)) (isoToEquiv (⊎-×-≡-distr x y a b x≢y))
+unorderedPair⁰≡unorderedPair⁰ {x = x} {y = y} {a = a} {b = b} {x≢y = x≢y} {a≢b = a≢b} =
+  compEquiv (compEquiv ≡V⁰-≃-≃V⁰' (compEquiv L M)) (isoToEquiv (⊎-×-≡-distr x y a b x≢y))
   where
     L : ((z : V⁰) → (z ∈⁰ unorderedPair⁰ x y x≢y) ≃ (z ∈⁰ unorderedPair⁰ a b a≢b))
           ≃
@@ -159,10 +146,11 @@ unorderedPair⁰≡unorderedPair⁰ {x = x} {y = y} {a = a} {b = b} {x≢y = x�
 
         g : ((x ≡ a) ⊎ (x ≡ b)) × ((y ≡ a) ⊎ (y ≡ b)) →
              (z : V⁰) → ((z ≡ x) ⊎ (z ≡ y)) ≃ ((z ≡ a) ⊎ (z ≡ b))
-        g (inl x≡a , inl y≡a) = ⊥-elim (x≢y (x≡a ∙ sym y≡a))
+        g (inl x≡a , inl y≡a) = ⊥.rec (x≢y (x≡a ∙ sym y≡a))
         g (inl x≡a , inr y≡b) z = pathToEquiv (λ i → (z ≡ x≡a i) ⊎ (z ≡ y≡b i))
-        g (inr x≡b , inl y≡a) z = compEquiv (pathToEquiv (λ i → (z ≡ x≡b i) ⊎ (z ≡ y≡a i))) ⊎-swap-≃
-        g (inr x≡b , inr y≡b) = ⊥-elim (x≢y (x≡b ∙ sym y≡b))
+        g (inr x≡b , inl y≡a) z =
+          compEquiv (pathToEquiv (λ i → (z ≡ x≡b i) ⊎ (z ≡ y≡a i))) ⊎-swap-≃
+        g (inr x≡b , inr y≡b) = ⊥.rec (x≢y (x≡b ∙ sym y≡b))
 
 unorderedPair⁰-cong : {x y a b : V⁰ {ℓ}} {x≢y : ¬ (x ≡ y)} {a≢b : ¬ (a ≡ b)}
                     → x ≡ a → y ≡ b → unorderedPair⁰ x y x≢y ≡ unorderedPair⁰ a b a≢b
@@ -173,7 +161,8 @@ unorderedPair⁰≡unorderedPair⁰' : {x y a b : V⁰ {ℓ}} {x≢y : ¬ (x ≡
                                 → (unorderedPair⁰ x y x≢y ≡ unorderedPair⁰ a b a≢b)
                                   ≃
                                   ((x ≡ a) × (y ≡ b))
-unorderedPair⁰≡unorderedPair⁰' {x = x} {y = y} {a = a} {b = b} x≢b = compEquiv unorderedPair⁰≡unorderedPair⁰
-                                                                    (compEquiv (⊎-equiv (idEquiv ((x ≡ a) × (y ≡ b)))
-                                                                                        (uninhabEquiv⊥ (λ p → x≢b (p .fst))))
-                                                                               ⊎-IdR-⊥-≃)
+unorderedPair⁰≡unorderedPair⁰' {x = x} {y = y} {a = a} {b = b} x≢b =
+  compEquiv unorderedPair⁰≡unorderedPair⁰
+            (compEquiv (⊎-equiv (idEquiv ((x ≡ a) × (y ≡ b)))
+                                (uninhabEquiv⊥ (λ p → x≢b (p .fst))))
+                       ⊎-IdR-⊥-≃)
