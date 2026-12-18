@@ -4,6 +4,11 @@
   raise the level of a fiber, so we require elimination into modal
   types at other levels.
 
+  Surjectivity and fullness ask for inhabitants of fibers, which may
+  be chosen or merely known to exist. Embedding and faithfulness ask
+  that fibers be propositions, so propositional truncation makes no
+  corresponding distinction.
+
   SplitSurjectiveOb F is the pointwise form of hasSection (F .F-ob).
   Keeping the fiber inside the modality lets each input have its own lift.
 -}
