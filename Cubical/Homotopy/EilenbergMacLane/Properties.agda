@@ -1091,17 +1091,17 @@ EM⊗-assocIso = Iso→EMIso (GroupIso→GroupEquiv (GroupEquiv→GroupIso ⨂as
 
 module _ {ℓ : Level} (H K : AbGroup ℓ) where
   EMProd→ProdEM : (n : ℕ)
-    → EM (AbDirProd H K) n
+    → EM (dirProdAb H K) n
     → (EM H n) × (EM K n)
   EMProd→ProdEM n x .fst =
-    inducedFun-EM {G' = AbDirProd H K} {H' = H}
+    inducedFun-EM {G' = dirProdAb H K} {H' = H}
       (dirProdProjFst (AbGroup→Group H) (AbGroup→Group K)) n x
   EMProd→ProdEM n x .snd =
-    inducedFun-EM {G' = AbDirProd H K} {H' = K}
+    inducedFun-EM {G' = dirProdAb H K} {H' = K}
       (dirProdProjSnd (AbGroup→Group H) (AbGroup→Group K)) n x
 
   EMProd→ProdEM∙ : (n : ℕ)
-    → EM∙ (AbDirProd H K) n →∙ ((EM∙ H n) ×∙ (EM∙ K n))
+    → EM∙ (dirProdAb H K) n →∙ ((EM∙ H n) ×∙ (EM∙ K n))
   EMProd→ProdEM∙ n .fst = EMProd→ProdEM n
   EMProd→ProdEM∙ n .snd = ΣPathP (inducedFun-EM0ₖ n , inducedFun-EM0ₖ n)
 
@@ -1122,18 +1122,18 @@ module _ {ℓ : Level} (H K : AbGroup ℓ) where
        → (cong (EMProd→ProdEM (suc n)) (Iso.fun (Iso-EM-ΩEM+1 n) x))
          ≡ (Iso.inv (iso1 n) (EMProd→ProdEM n x))
     lem zero x = cong ΣPathP (ΣPathP
-       ((sym (EMFun-EM→ΩEM+1 {G = AbDirProd H K} {H = H}
+       ((sym (EMFun-EM→ΩEM+1 {G = dirProdAb H K} {H = H}
                 {dirProdProjFst (AbGroup→Group H) (AbGroup→Group K)} zero x))
-      , sym (EMFun-EM→ΩEM+1 {G = AbDirProd H K} {H = K}
+      , sym (EMFun-EM→ΩEM+1 {G = dirProdAb H K} {H = K}
                 {dirProdProjSnd (AbGroup→Group H) (AbGroup→Group K)} zero x)))
     lem (suc n) x = cong ΣPathP (ΣPathP
-       ((sym (EMFun-EM→ΩEM+1 {G = AbDirProd H K} {H = H}
+       ((sym (EMFun-EM→ΩEM+1 {G = dirProdAb H K} {H = H}
                 {dirProdProjFst (AbGroup→Group H) (AbGroup→Group K)} (suc n) x))
-      , sym (EMFun-EM→ΩEM+1 {G = AbDirProd H K} {H = K}
+      , sym (EMFun-EM→ΩEM+1 {G = dirProdAb H K} {H = K}
                 {dirProdProjSnd (AbGroup→Group H) (AbGroup→Group K)} (suc n) x)))
 
     lem2 : (n : ℕ)
-      → Path (fst (Ω (EM∙ (AbDirProd H K) (suc n)))
+      → Path (fst (Ω (EM∙ (dirProdAb H K) (suc n)))
            → EMProd→ProdEM (suc n) (0ₖ (suc n)) ≡
               EMProd→ProdEM (suc n) (0ₖ (suc n)))
               (cong (EMProd→ProdEM (suc n)))
@@ -1159,16 +1159,16 @@ module _ {ℓ : Level} (H K : AbGroup ℓ) where
 
   ProdEM→EMProd : (n : ℕ)
     → (EM H n) × (EM K n)
-    → EM (AbDirProd H K) n
+    → EM (dirProdAb H K) n
   ProdEM→EMProd n (x , y) =
-      (inducedFun-EM {G' = H} {H' = AbDirProd H K}
+      (inducedFun-EM {G' = H} {H' = dirProdAb H K}
         (dirProdInjFst (AbGroup→Group H) (AbGroup→Group K)) n x)
     +[ n ]ₖ
-      (inducedFun-EM {G' = K} {H' = AbDirProd H K}
+      (inducedFun-EM {G' = K} {H' = dirProdAb H K}
          (dirProdInjSnd (AbGroup→Group H) (AbGroup→Group K)) n y)
 
 EMDirProdEquiv : {ℓ : Level} (H K : AbGroup ℓ) (n : ℕ)
-  → EM (AbDirProd H K) n ≃ (EM H n) × (EM K n)
+  → EM (dirProdAb H K) n ≃ (EM H n) × (EM K n)
 EMDirProdEquiv H K n .fst = EMProd→ProdEM H K n
 EMDirProdEquiv H K n .snd = isEquiv-EMProd→ProdEM H K n
 

@@ -69,30 +69,9 @@ isFPπAbSn n m = saf→isFPπ (S (2 +ℕ m)) (saf-Sn (2 +ℕ m)) rem2 n
   rem2 : isConnected 3 (S (2 +ℕ m) .fst)
   rem2 = isConnectedRetractFromIso 3 rUnit*×Iso rem1
 
--- π_{n+2}(S⁰) = 0
-πAbS⁰≡0 : (n : ℕ) → πAb n (S₊∙ 0) ≡ trivialAbGroup
-πAbS⁰≡0 n = AbGroupPath _ _ .fst (AbGroupIso→AbGroupEquiv suff)
-  where
-  boo : isContr (π (suc (suc n)) (S₊∙ 0))
-  boo = πVanish 2 (suc (suc n)) ((suc n)
-                 , cong suc (+-comm n 2)) isSetBool
-
-  suff : GroupIso (πGr (suc n) (S₊∙ 0)) UnitGroup
-  suff = compGroupIso (contrGroupIsoUnit boo) UnitGroupIsoUnit
-
--- π_{n+2}(S¹) = 0
-πAbS¹≡0 : (n : ℕ) → πAb n (S₊∙ 1) ≡ trivialAbGroup
-πAbS¹≡0 n = AbGroupPath _ _ .fst (AbGroupIso→AbGroupEquiv suff)
-  where
-  rem : isContr (π (suc (suc n)) (S₊∙ 1))
-  rem = πVanish 3 (suc (suc n)) (n , +-comm n 3) isGroupoidS¹
-
-  suff : GroupIso (πGr (suc n) (S₊∙ 1)) UnitGroup
-  suff = compGroupIso (contrGroupIsoUnit rem) UnitGroupIsoUnit
-
 isFPπAbS₊ : (n m : ℕ) → isFinitelyPresented (πAb n (S₊∙ m))
-isFPπAbS₊ n 0 = subst isFinitelyPresented (sym (πAbS⁰≡0 n)) isFPTrivialAbGroup
-isFPπAbS₊ n 1 = subst isFinitelyPresented (sym (πAbS¹≡0 n)) isFPTrivialAbGroup
+isFPπAbS₊ n 0 = subst isFinitelyPresented (sym (AbGroupPath _ _ .fst (πₙ₊₁S⁰≃0 (suc n)))) isFPTrivialAbGroup
+isFPπAbS₊ n 1 = subst isFinitelyPresented (sym (AbGroupPath _ _ .fst (πₙ₊₂S¹≃0 n))) isFPTrivialAbGroup
 isFPπAbS₊ n (suc (suc m)) = subst (λ A → isFinitelyPresented (πAb n A)) (sym rem) (isFPπAbSn n m)
   where
   rem : S₊∙ (suc (suc m)) ≡ S (suc (suc m))
@@ -104,17 +83,16 @@ isFPπSphere 0 0 = subst isFinitelyPresented (fst (AbGroupPath _ _)
   ((invEquiv (setTruncIdempotent≃ isSetBool))
   , makeIsGroupHom λ _ _ → refl)) isFPBool
 isFPπSphere 0 (suc m) = subst isFinitelyPresented
-  (sym (fst (AbGroupPath _ _)
-  (pathToEquiv (π₀S¹⁺ m) , (makeIsGroupHom λ _ _ → refl))))
+  (sym (AbGroupPath _ _ .fst (πₙSᵐ≃0 0 (suc m) (m , +-comm m 1))))
   isFPTrivialAbGroup
-isFPπSphere 1 0 = subst isFinitelyPresented (sym (fst (AbGroupPath _ _)
-  (pathToEquiv π₁S⁰ , (makeIsGroupHom λ _ _ → refl)))) isFPTrivialAbGroup
+isFPπSphere 1 0 = subst isFinitelyPresented
+  (sym (AbGroupPath _ _ .fst (πₙ₊₁S⁰≃0 0)))
+  isFPTrivialAbGroup
 isFPπSphere 1 1 =
   subst isFinitelyPresented (fst (AbGroupPath _ _)
                   (AbGroupIso→AbGroupEquiv (invGroupIso (πₙSⁿ≅ℤ 0))))
         isFPℤ
-isFPπSphere 1 (suc (suc m)) =
-  subst isFinitelyPresented (sym (fst (AbGroupPath _ _)
-                       (pathToEquiv (π₁S²⁺ m) , (makeIsGroupHom λ _ _ → refl))))
-        isFPTrivialAbGroup
+isFPπSphere 1 (suc (suc m)) = subst isFinitelyPresented
+  (sym (AbGroupPath _ _ .fst (πₙSᵐ≃0 1 (2 +ℕ m) (m , +-comm m 2))))
+  isFPTrivialAbGroup
 isFPπSphere (suc (suc n)) m = isFPπAbS₊ n m

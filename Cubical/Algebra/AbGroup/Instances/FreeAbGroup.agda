@@ -482,14 +482,14 @@ sumCoefficients : (n : ℕ) → AbGroupHom (ℤ[Fin n ]) (ℤ[Fin 1 ])
 fst (sumCoefficients n) v = λ _ → sumFinℤ v
 snd (sumCoefficients n) = makeIsGroupHom (λ x y → funExt λ _ → sumFinℤHom x y)
 
-ℤFinProductIso : (n m : ℕ) → Iso (ℤ[Fin (n +ℕ m) ] .fst) ((AbDirProd ℤ[Fin n ] ℤ[Fin m ]) .fst)
+ℤFinProductIso : (n m : ℕ) → Iso (ℤ[Fin (n +ℕ m) ] .fst) ((dirProdAb ℤ[Fin n ] ℤ[Fin m ]) .fst)
 ℤFinProductIso n m = iso sum→product product→sum product→sum→product sum→product→sum
   where
-    sum→product : (ℤ[Fin (n +ℕ m) ] .fst) → ((AbDirProd ℤ[Fin n ] ℤ[Fin m ]) .fst)
+    sum→product : (ℤ[Fin (n +ℕ m) ] .fst) → ((dirProdAb ℤ[Fin n ] ℤ[Fin m ]) .fst)
     sum→product x = ((λ (a , Ha) → x (a , <→<ᵗ (≤-trans (<ᵗ→< Ha) (≤SumLeft {n}{m}))))
                     , λ (a , Ha) → x (n +ℕ a , <→<ᵗ (<-+ˡ {a}{m}{n} (<ᵗ→< Ha))))
 
-    product→sum : ((AbDirProd ℤ[Fin n ] ℤ[Fin m ]) .fst) → (ℤ[Fin (n +ℕ m) ] .fst)
+    product→sum : ((dirProdAb ℤ[Fin n ] ℤ[Fin m ]) .fst) → (ℤ[Fin (n +ℕ m) ] .fst)
     product→sum (x , y) (a , Ha) with (a ≟ᵗ n)
     ... | lt H = x (a , H)
     ... | eq H = y (a ∸ n , <→<ᵗ (subst (a ∸ n <_) (∸+ m n) (<-∸-< a (n +ℕ m) n (<ᵗ→< Ha) (subst (λ a → a < n +ℕ m) H (<ᵗ→< Ha)))))
@@ -519,7 +519,7 @@ snd (sumCoefficients n) = makeIsGroupHom (λ x y → funExt λ _ → sumFinℤHo
         ... | eq H = cong x (Fin≡ _ _ ((+-comm n (a ∸ n)) ∙ ≤-∸-+-cancel (subst (n ≤_) (sym H) ≤-refl)))
         ... | gt H = cong x (Fin≡ _ _ ((+-comm n (a ∸ n)) ∙ ≤-∸-+-cancel (<-weaken (<ᵗ→< H))))
 
-ℤFinProduct : (n m : ℕ) → AbGroupIso ℤ[Fin (n +ℕ m) ] (AbDirProd ℤ[Fin n ] ℤ[Fin m ])
+ℤFinProduct : (n m : ℕ) → AbGroupIso ℤ[Fin (n +ℕ m) ] (dirProdAb ℤ[Fin n ] ℤ[Fin m ])
 fst (ℤFinProduct n m) = ℤFinProductIso n m
 snd (ℤFinProduct n m) = makeIsGroupHom (λ x y → refl)
 

@@ -37,6 +37,7 @@ open import Cubical.Algebra.AbGroup
 open import Cubical.Algebra.AbGroup.Instances.IntMod
 open import Cubical.Algebra.Group.Subgroup
 open import Cubical.Algebra.Group.QuotientGroup
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 open import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.HITs.SetTruncation as ST
@@ -232,7 +233,7 @@ snd H²[RP²,ℤ/2]≅ℤ/2 =
 
 ----- Hⁿ(RP²,G), n ≥ 3 -----
 H³⁺ⁿ[RP²,G]≅G : (n : ℕ) (G : AbGroup ℓ)
-  → AbGroupEquiv (coHomGr (3 +ℕ n) G RP²) (trivialAbGroup {ℓ})
+  → AbGroupEquiv (coHomGr (3 +ℕ n) G RP²) (UnitAbGroup {ℓ})
 fst (H³⁺ⁿ[RP²,G]≅G n G) =
   isoToEquiv (isContr→Iso
     (∣ RP²Fun (0ₖ (3 +ℕ n)) refl refl ∣₂
@@ -486,7 +487,7 @@ module _ (G : AbGroup ℓ) where
                        (cong (Iso.fun H²RP²-Iso₃) (sym (H²RP²-Iso₁,₂-charac p)))
                        (cong (Iso.fun H²RP²-Iso₃) (sym (H²RP²-Iso₁,₂-charac q)))))
 
-  H³⁺ⁿ[RP²,G]≅0 : (n : ℕ) → AbGroupEquiv (coHomGr (3 +ℕ n) G RP²) (trivialAbGroup {ℓ})
+  H³⁺ⁿ[RP²,G]≅0 : (n : ℕ) → AbGroupEquiv (coHomGr (3 +ℕ n) G RP²) (UnitAbGroup {ℓ})
   fst (H³⁺ⁿ[RP²,G]≅0 n) = isContr→≃Unit* (0ₕ _
                         , ST.elim (λ _ → isSetPathImplicit)
                          (RP²Conn.elim₃ (isConnectedSubtr 4 n

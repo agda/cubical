@@ -274,7 +274,7 @@ Theorem-40 = isFPπSphere
 -- Proposition 41 (Induction for finitely presentable abelian groups)
 Proposition-41 : (P : AbGroup₀ → Type ℓ) → (∀ G → isProp (P G))
    → (∀ n → P (ℤMod n))
-   → (∀ H K → P H → P K → P (AbDirProd H K))
+   → (∀ H K → P H → P K → P (dirProdAb H K))
    → (∀ G → isFinitelyPresented G → (P G))
 Proposition-41 = indFP
 

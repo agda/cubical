@@ -513,7 +513,7 @@ saf-dir-prod : (H K : AbGroup ℓ)
   → ((n : ℕ) → saf (EM∙ H (suc n)))
   → ((n : ℕ) → saf (EM∙ K (suc n)))
   → (n : ℕ)
-  → saf (EM∙ (AbDirProd H K) (suc n))
+  → saf (EM∙ (dirProdAb H K) (suc n))
 saf-dir-prod H K hH hK n =
   transport (λ i → saf (EMDirProd H K (suc n) (~ i)))
             (saf× (hH n) (hK n))

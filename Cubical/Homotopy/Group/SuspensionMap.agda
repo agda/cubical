@@ -23,7 +23,7 @@ open import Cubical.HITs.Sn
 open import Cubical.HITs.Susp renaming (toSusp to σ ; toSuspPointed to σ∙)
 open import Cubical.HITs.S1
 
-open import Cubical.Data.Bool hiding (_≟_)
+open import Cubical.Data.Bool hiding (_≟_ ; _≤_)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat
 open import Cubical.Data.Nat.Order
@@ -588,23 +588,40 @@ isConnectedSuspMap : (n m : ℕ)
 isConnectedSuspMap n m =
   isConnectedPres _ _ (suspMapΩ-connected m (suc n) (sphereConnected (suc m)))
 
+-- Freudenthal for spheres: the suspension map πₙ₊₁(Sᵐ⁺¹) → πₙ₊₂(Sᵐ⁺²)
+-- is surjective for n ≤ 2m and an isomorphism for n < 2m
+private
+  suspMapConnLem : (n m k : ℕ) → k + n ≡ m + m → (m + suc m) ∸ n ≡ suc k
+  suspMapConnLem n m k p =
+    cong (_∸ n) (+-suc m m ∙ cong suc (sym p)) ∙ +∸ (suc k) n
+
+isSurjectiveSuspMapπ' : (n m : ℕ) → n ≤ m + m
+  → isSurjective (suspMapπ'Hom {A = S₊∙ (suc m)} n)
+isSurjectiveSuspMapπ' n m (k , p) =
+  sElim (λ _ → isProp→isSet squash₁)
+    λ f → pRec squash₁ (λ q → ∣ ∣ fst q ∣₂ , cong ∣_∣₂ (snd q) ∣₁)
+      (isConnectedSuc→isSurjection
+        (subst (λ x → isConnectedFun x (suspMap {A = S₊∙ (suc m)} n))
+               (suspMapConnLem n m k p)
+               (isConnectedSuspMap n m)) f)
+
 isSurjectiveSuspMap : (n : ℕ)
   → isSurjective (suspMapπ'Hom {A = S₊∙ (2 + n)} (2 + n))
 isSurjectiveSuspMap n =
-  sElim (λ _ → isProp→isSet squash₁)
-    λ f →
-      trRec
-        ((subst (λ x → isOfHLevel x (isInIm (suspMapπ'Hom (2 + n)) ∣ f ∣₂))
-                      (sym (snd (lem n n)))
-                      (isProp→isOfHLevelSuc {A = isInIm (suspMapπ'Hom (2 + n)) ∣ f ∣₂}
-                      (fst (lem n n)) squash₁)))
-        (λ p → ∣ ∣ fst p ∣₂ , (cong ∣_∣₂ (snd p)) ∣₁)
-        (fst (isConnectedSuspMap (2 + n) (suc n) f))
-  where
-  lem : (m n : ℕ) → Σ[ x ∈ ℕ ] ((m + suc (suc n) ∸ suc n) ≡ suc x)
-  lem zero zero = 0 , refl
-  lem (suc m) zero = suc m , +-comm m 2
-  lem zero (suc n) = lem zero n
-  lem (suc m) (suc n) = fst (lem (suc m) n) , (cong (_∸ (suc n)) (+-comm m (3 + n))
-                     ∙∙ cong (_∸ n) (+-comm (suc (suc n)) m)
-                     ∙∙ snd (lem (suc m) n))
+  isSurjectiveSuspMapπ' (2 + n) (suc n) (n , +-suc n (suc n))
+
+suspMapπ'GroupIso : (n m : ℕ) → n < m + m
+  → GroupIso (π'Gr n (S₊∙ (suc m))) (π'Gr (suc n) (S₊∙ (suc (suc m))))
+fst (suspMapπ'GroupIso n m (k , p)) =
+  compIso setTruncTrunc2Iso
+    (compIso
+      (connectedTruncIso 2 (suspMap {A = S₊∙ (suc m)} n)
+        (isConnectedFunSubtr 2 k _
+          (subst (λ x → isConnectedFun x (suspMap {A = S₊∙ (suc m)} n))
+                 (suspMapConnLem n m (suc k) (sym (+-suc k n) ∙ p)
+                 ∙ +-comm 2 k)
+                 (isConnectedSuspMap n m))))
+      (invIso setTruncTrunc2Iso))
+snd (suspMapπ'GroupIso n m _) =
+  makeIsGroupHom (sElim2 (λ _ _ → isSetPathImplicit)
+    λ f g → IsGroupHom.pres· (suspMapπ'Hom n .snd) ∣ f ∣₂ ∣ g ∣₂)

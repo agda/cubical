@@ -11,6 +11,7 @@ open import Cubical.Homotopy.Loopspace
 open import Cubical.Homotopy.Group.LES
 open import Cubical.Homotopy.Group.PinSn
 open import Cubical.Homotopy.Group.Base
+open import Cubical.Homotopy.Group.Properties
 open import Cubical.Homotopy.HopfInvariant.HopfMap
 open import Cubical.Homotopy.HopfInvariant.Base
 open import Cubical.Homotopy.HopfInvariant.Homomorphism
@@ -31,7 +32,7 @@ open import Cubical.HITs.S1
 
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat
-open import Cubical.Data.Int
+open import Cubical.Data.Int hiding (_+_)
 
 open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.ZAction
@@ -70,33 +71,41 @@ private
   transportGroupEquiv n f iseq =
     transport (λ i → isEquiv (fst (π∘∙A→B-PathP n f i))) iseq
 
-π₃S²≅π₃TotalHopf : GroupEquiv (πGr 2 (Σ (S₊ 2) S¹Hopf , north , base))
-                              (πGr 2 (S₊∙ 2))
-fst (fst π₃S²≅π₃TotalHopf) = fst (πLES.A→B TotalHopf→∙S² 2)
-snd (fst π₃S²≅π₃TotalHopf) =
+-- The Hopf fibration induces isomorphisms πₙ₊₃(S³) ≅ πₙ₊₃(S²)
+πTotalHopf≅πS² : (n : ℕ)
+  → GroupEquiv (πGr (2 + n) (Σ (S₊ 2) S¹Hopf , north , base))
+                (πGr (2 + n) (S₊∙ 2))
+fst (fst (πTotalHopf≅πS² n)) = fst (πLES.A→B TotalHopf→∙S² (2 + n))
+snd (fst (πTotalHopf≅πS² n)) =
   SES→isEquiv
     (isContr→≡UnitGroup
-      (subst isContr (cong (π 3) (sym IsoFiberTotalHopfS¹∙≡))
-        (∣ refl ∣₂ , (sElim (λ _ → isSetPathImplicit)
-          (λ p → cong ∣_∣₂
-            (isOfHLevelSuc 3 isGroupoidS¹ _ _ _ _ _ _ refl p))))))
+      (subst isContr (cong (π (3 + n)) (sym IsoFiberTotalHopfS¹∙≡))
+        (πVanish 3 (3 + n) (suc n , +-comm (suc n) 3) isGroupoidS¹)))
     (isContr→≡UnitGroup
-      (subst isContr (cong (π 2) (sym IsoFiberTotalHopfS¹∙≡))
-        (∣ refl ∣₂ , (sElim (λ _ → isSetPathImplicit) (λ p
-                    → cong ∣_∣₂ (isGroupoidS¹ _ _ _ _ refl p))))))
-    (πLES.fib→A TotalHopf→∙S² 2)
-    (πLES.A→B TotalHopf→∙S² 2)
-    (πLES.B→fib TotalHopf→∙S² 1)
-    (πLES.Ker-A→B⊂Im-fib→A TotalHopf→∙S² 2)
-    (πLES.Ker-B→fib⊂Im-A→B TotalHopf→∙S² 1)
-snd π₃S²≅π₃TotalHopf = snd (πLES.A→B TotalHopf→∙S² 2)
+      (subst isContr (cong (π (2 + n)) (sym IsoFiberTotalHopfS¹∙≡))
+        (πVanish 3 (2 + n) (n , +-comm n 3) isGroupoidS¹)))
+    (πLES.fib→A TotalHopf→∙S² (2 + n))
+    (πLES.A→B TotalHopf→∙S² (2 + n))
+    (πLES.B→fib TotalHopf→∙S² (suc n))
+    (πLES.Ker-A→B⊂Im-fib→A TotalHopf→∙S² (2 + n))
+    (πLES.Ker-B→fib⊂Im-A→B TotalHopf→∙S² (suc n))
+snd (πTotalHopf≅πS² n) = snd (πLES.A→B TotalHopf→∙S² (2 + n))
+
+π'TotalHopf≅π'S² : (n : ℕ)
+  → GroupEquiv (π'Gr (2 + n) (Σ (S₊ 2) S¹Hopf , north , base))
+                (π'Gr (2 + n) (S₊∙ 2))
+fst (fst (π'TotalHopf≅π'S² n)) = fst (π'∘∙Hom (2 + n) TotalHopf→∙S²)
+snd (fst (π'TotalHopf≅π'S² n)) =
+  transportGroupEquiv (2 + n) TotalHopf→∙S² (πTotalHopf≅πS² n .fst .snd)
+snd (π'TotalHopf≅π'S² n) = snd (π'∘∙Hom (2 + n) TotalHopf→∙S²)
+
+π₃S²≅π₃TotalHopf : GroupEquiv (πGr 2 (Σ (S₊ 2) S¹Hopf , north , base))
+                              (πGr 2 (S₊∙ 2))
+π₃S²≅π₃TotalHopf = πTotalHopf≅πS² 0
 
 π'₃S²≅π'₃TotalHopf : GroupEquiv (π'Gr 2 (Σ (S₊ 2) S¹Hopf , north , base))
                                 (π'Gr 2 (S₊∙ 2))
-fst (fst π'₃S²≅π'₃TotalHopf) = fst (π'∘∙Hom 2 TotalHopf→∙S²)
-snd (fst π'₃S²≅π'₃TotalHopf) =
-  transportGroupEquiv 2 TotalHopf→∙S² (π₃S²≅π₃TotalHopf .fst .snd)
-snd π'₃S²≅π'₃TotalHopf = snd (π'∘∙Hom 2 TotalHopf→∙S²)
+π'₃S²≅π'₃TotalHopf = π'TotalHopf≅π'S² 0
 
 πS³≅πTotalHopf : (n : ℕ)
   → GroupEquiv (π'Gr n (S₊∙ 3)) (π'Gr n (Σ (S₊ 2) S¹Hopf , north , base))
@@ -109,12 +118,13 @@ snd π'₃S²≅π'₃TotalHopf = snd (π'∘∙Hom 2 TotalHopf→∙S²)
        (IsoSphereJoin 1 1))))
   , refl)
 
+π'S³≅π'S² : (n : ℕ) → GroupEquiv (π'Gr (2 + n) (S₊∙ 3)) (π'Gr (2 + n) (S₊∙ 2))
+π'S³≅π'S² n = compGroupEquiv (πS³≅πTotalHopf (2 + n)) (π'TotalHopf≅π'S² n)
+
 π₃S²≅ℤ : GroupEquiv (π'Gr 2 (S₊∙ 2)) ℤGroup
 π₃S²≅ℤ =
-  compGroupEquiv
-    (invGroupEquiv
-      (compGroupEquiv (πS³≅πTotalHopf 2) π'₃S²≅π'₃TotalHopf))
-    (GroupIso→GroupEquiv (πₙ'Sⁿ≅ℤ 2))
+  compGroupEquiv (invGroupEquiv (π'S³≅π'S² 0))
+                 (GroupIso→GroupEquiv (πₙ'Sⁿ≅ℤ 2))
 
 -- We prove that the generator is the Hopf map
 π₃TotalHopf-gen' : π' 3 (Σ (Susp S¹) S¹Hopf , north , base)

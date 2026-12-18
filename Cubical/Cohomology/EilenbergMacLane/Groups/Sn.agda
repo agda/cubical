@@ -30,6 +30,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Algebra.Group.MorphismProperties
 open import Cubical.Algebra.AbGroup.Base
 open import Cubical.Algebra.Ring
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 open import Cubical.HITs.SetTruncation as ST
 open import Cubical.HITs.Truncation as TR
@@ -236,7 +237,7 @@ module _ (G : AbGroup ℓ) where
 
   Hᵐ⁺ⁿ[Sⁿ,G]≅0 : (n m : ℕ)
     → AbGroupEquiv (coHomGr ((suc m) +ℕ suc n) G (S₊ (suc n)))
-                    (trivialAbGroup {ℓ-zero})
+                    (UnitAbGroup {ℓ-zero})
   fst (Hᵐ⁺ⁿ[Sⁿ,G]≅0 zero m) =
     isoToEquiv (isContr→Iso (isContr-Hᵐ⁺ⁿ[Sⁿ,G] 0 m) isContrUnit*)
   snd (Hᵐ⁺ⁿ[Sⁿ,G]≅0 zero m) =
@@ -248,7 +249,7 @@ module _ (G : AbGroup ℓ) where
 
   Hⁿ[Sᵐ⁺ⁿ,G]≅0 : (n m : ℕ)
     → AbGroupEquiv (coHomGr (suc n) G (S₊ ((suc m) +ℕ suc n)))
-                    (trivialAbGroup {ℓ-zero})
+                    (UnitAbGroup {ℓ-zero})
   fst (Hⁿ[Sᵐ⁺ⁿ,G]≅0 zero m) =
     isoToEquiv
       (isContr→Iso
@@ -303,14 +304,14 @@ module _ (G : AbGroup ℓ) where
     → (((n ≡ 0) ⊎ (n ≡ suc m))
           → AbGroupEquiv (coHomGr n G (S₊ (suc m))) G)
      × ((¬ n ≡ 0) × (¬ (n ≡ suc m))
-           → AbGroupEquiv (coHomGr n G (S₊ (suc m))) (trivialAbGroup {ℓ-zero}))
+           → AbGroupEquiv (coHomGr n G (S₊ (suc m))) (UnitAbGroup {ℓ-zero}))
   fst (Hⁿ[Sᵐ,G]Full zero m) _ = H⁰[Sⁿ,G]≅G m
   snd (Hⁿ[Sᵐ,G]Full zero  m) p = ⊥.rec (fst p refl)
   Hⁿ[Sᵐ,G]Full  (suc n) m with (n ≟ m)
   ... | lt x = (λ { (inl x) → ⊥.rec (snotz x)
                   ; (inr p) → ⊥.rec (<-irrefl (subst (n <_) (sym (cong predℕ p)) x))})
              , λ _ → subst (λ m → AbGroupEquiv (coHomGr (suc n) G (S₊ m))
-                                                 (trivialAbGroup {ℓ-zero}))
+                                                 (UnitAbGroup {ℓ-zero}))
                             (cong suc (snd x))
                             (Hⁿ[Sᵐ⁺ⁿ,G]≅0 n (fst x))
   ... | eq x =
@@ -322,7 +323,7 @@ module _ (G : AbGroup ℓ) where
   ... | gt x = (λ { (inl x) → ⊥.rec (snotz x)
                   ; (inr p) → ⊥.rec (<-irrefl (subst (m <_) (cong predℕ p) x))})
              , λ _ → subst (λ n → AbGroupEquiv (coHomGr n G (S₊ (suc m)))
-                                                 (trivialAbGroup {ℓ-zero}))
+                                                 (UnitAbGroup {ℓ-zero}))
                             (cong suc (snd x))
                             (Hᵐ⁺ⁿ[Sⁿ,G]≅0 m (fst x))
 

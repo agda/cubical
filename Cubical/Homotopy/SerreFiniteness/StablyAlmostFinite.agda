@@ -375,7 +375,7 @@ EM₁ℤ = sym (ua∙ (isoToEquiv (compIso rUnit*×Iso S¹≅EM)) refl)
   S¹≅EM .Iso.ret (loop i) j = lUnit loop (~ j) i
 
 EMDirProd : {ℓ : Level} (H K : AbGroup ℓ) (n : ℕ)
-  → EM∙ (AbDirProd H K) n ≡ (EM∙ H n) ×∙ (EM∙ K n)
+  → EM∙ (dirProdAb H K) n ≡ (EM∙ H n) ×∙ (EM∙ K n)
 EMDirProd H K n =
   ua∙ (EMDirProdEquiv H K n)
       (EMProd→ProdEM∙ H K n .snd)

@@ -36,6 +36,7 @@ open import Cubical.Algebra.Group.Instances.Bool
 open import Cubical.HITs.Truncation as TR
 open import Cubical.Data.Empty as ⊥
 open import Cubical.Algebra.Group.ZAction
+open import Cubical.Algebra.AbGroup.Instances.Unit
 
 private
   variable
@@ -44,7 +45,7 @@ private
 open FinitePresentation
 open AbGroupStr
 
-finPresTrivialAbGroup : FinitePresentation {ℓ = ℓ} trivialAbGroup
+finPresTrivialAbGroup : FinitePresentation {ℓ = ℓ} UnitAbGroup
 finPresTrivialAbGroup .nGens = 0
 finPresTrivialAbGroup .nRels = 0
 finPresTrivialAbGroup .rels = (λ x y → pos 0) , record { pres· = λ x y i x₁ → pos 0 ; pres1 = λ i x → pos 0 ; presinv = λ x i x₁ → pos 0 }
@@ -54,7 +55,7 @@ finPresTrivialAbGroup .fpiso .fst .Iso.sec = elimProp (λ x → is-set (snd (ℤ
 finPresTrivialAbGroup .fpiso .fst .Iso.ret (lift tt) = refl
 finPresTrivialAbGroup .fpiso .snd = record { pres· = λ x y i →  [ (λ x₁ → pos 0) ] ; pres1 = λ i → [ (λ x → pos 0) ] ; presinv = λ x i → [ (λ x₁ → pos 0) ] }
 
-isFPTrivialAbGroup : isFinitelyPresented {ℓ = ℓ} trivialAbGroup
+isFPTrivialAbGroup : isFinitelyPresented {ℓ = ℓ} UnitAbGroup
 isFPTrivialAbGroup = ∣ finPresTrivialAbGroup ∣₁
 
 finPresℤ : FinitePresentation {ℓ = ℓ-zero} ℤAbGroup

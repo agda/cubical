@@ -73,7 +73,7 @@ H²[RP²∨S¹,ℤ/2]≅ℤ/2 =
         H²[RP²,ℤ/2]≅ℤ/2
         (compGroupEquiv (Hᵐ⁺ⁿ[Sⁿ,G]≅0 ℤ/2 0 0)
           (contrGroupEquivUnit
-           {G = AbGroup→Group (trivialAbGroup {ℓ-zero})} isContrUnit*)))
+           {G = AbGroup→Group (UnitAbGroup {ℓ-zero})} isContrUnit*)))
       (GroupIso→GroupEquiv (rUnitGroupIso {G = AbGroup→Group ℤ/2})))
 
 H³⁺ⁿ[RP²∨S¹,ℤ/2]≅Unit : (n : ℕ)

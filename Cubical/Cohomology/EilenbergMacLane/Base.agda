@@ -277,7 +277,7 @@ coHom≅coHomRed n G A =
       λ _ _ → refl)
 
 coHom⁰≅coHomRed⁰ : (G : AbGroup ℓ) (A : Pointed ℓ)
-  →  AbGroupEquiv (AbDirProd (coHomRedGr 0 G A) G) (coHomGr 0 G (typ A))
+  →  AbGroupEquiv (dirProdAb (coHomRedGr 0 G A) G) (coHomGr 0 G (typ A))
 fst (coHom⁰≅coHomRed⁰ G A) = isoToEquiv is
   where
   is : Iso _ _
