@@ -23,16 +23,16 @@ open import Agda.Builtin.Cubical.Glue public
         ; equivProof    -- ∀ {ℓ ℓ'} (T : Type ℓ) (A : Type ℓ') (w : T ≃ A) (a : A) φ →
                         -- Partial φ (fiber (equivFun w) a) → fiber (equivFun w) a
 
-        ; primGlue      -- ∀ {ℓ ℓ'} (A : Type ℓ) {φ : I} (T : Partial φ (Type ℓ'))
-                        -- → (e : PartialP φ (λ o → T o ≃ A)) → Type ℓ'
+        ; primGlue      -- ∀ {ℓ} (A : Type ℓ) {φ : I} (T : Partial φ (Type ℓ))
+                        -- → (e : PartialP φ (λ o → T o ≃ A)) → Type ℓ
 
-        ; prim^unglue   -- ∀ {ℓ ℓ'} {A : Type ℓ} {φ : I} {T : Partial φ (Type ℓ')}
+        ; prim^unglue   -- ∀ {ℓ} {A : Type ℓ} {φ : I} {T : Partial φ (Type ℓ)}
                         -- → {e : PartialP φ (λ o → T o ≃ A)} → primGlue A T e → A
 
         -- The ∀ operation on I. This is commented out as it is not currently used for anything
         -- ; primFaceForall -- (I → I) → I
         )
-  renaming ( prim^glue   to glue         -- ∀ {ℓ ℓ'} {A : Type ℓ} {φ : I} {T : Partial φ (Type ℓ')}
+  renaming ( prim^glue   to glue         -- ∀ {ℓ} {A : Type ℓ} {φ : I} {T : Partial φ (Type ℓ)}
                                          -- → {e : PartialP φ (λ o → T o ≃ A)}
                                          -- → PartialP φ T → A → primGlue A T e
            )
@@ -43,12 +43,12 @@ private
 
 -- Uncurry Glue to make it more pleasant to use
 Glue : (A : Type ℓ) {φ : I}
-       → (Te : Partial φ (Σ[ T ∈ Type ℓ' ] T ≃ A))
-       → Type ℓ'
+       → (Te : Partial φ (Σ[ T ∈ Type ℓ ] T ≃ A))
+       → Type ℓ
 Glue A Te = primGlue A (λ x → Te x .fst) (λ x → Te x .snd)
 
 -- Make the φ argument of prim^unglue explicit
-unglue : {A : Type ℓ} (φ : I) {T : Partial φ (Type ℓ')}
+unglue : {A : Type ℓ} (φ : I) {T : Partial φ (Type ℓ)}
          {e : PartialP φ (λ o → T o ≃ A)} → primGlue A T e → A
 unglue φ = prim^unglue {φ = φ}
 
@@ -61,15 +61,15 @@ unglue φ = prim^unglue {φ = φ}
 -- Cyril Cohen, Thierry Coquand, Simon Huber, Anders Mörtberg
 private
 
-  module GluePrims (A : Type ℓ) {φ : I} (Te : Partial φ (Σ[ T ∈ Type ℓ' ] T ≃ A)) where
-    T : Partial φ (Type ℓ')
+  module GluePrims (A : Type ℓ) {φ : I} (Te : Partial φ (Σ[ T ∈ Type ℓ ] T ≃ A)) where
+    T : Partial φ (Type ℓ)
     T φ1 = Te φ1 .fst
     e : PartialP φ (λ φ → T φ ≃ A)
     e φ1 = Te φ1 .snd
 
     -- Glue can be seen as a subtype of Type that, at φ, is definitionally equal to the left type
     -- of the given equivalences.
-    Glue-S : Type ℓ' [ φ ↦ T ]
+    Glue-S : Type ℓ [ φ ↦ T ]
     Glue-S = inS (Glue A Te)
 
     -- Which means partial elements of T are partial elements of Glue
@@ -108,15 +108,15 @@ private
       → A [ φ ↦ trans-e (coeG→T b) ]
     unglue-S b = inS (unglue φ b)
 
-  module GlueTransp (A : I → Type ℓ) (Te : (i : I) → Partial (i ∨ ~ i) (Σ[ T ∈ Type ℓ' ] T ≃ A i)) where
+  module GlueTransp (A : I → Type ℓ) (Te : (i : I) → Partial (i ∨ ~ i) (Σ[ T ∈ Type ℓ ] T ≃ A i)) where
     A0 A1 : Type ℓ
     A0 = A i0
     A1 = A i1
-    T : (i : I) → Partial (i ∨ ~ i) (Type ℓ')
+    T : (i : I) → Partial (i ∨ ~ i) (Type ℓ)
     T i φ = Te i φ .fst
     e : (i : I) → PartialP (i ∨ ~ i) (λ φ → T i φ ≃ A i)
     e i φ = Te i φ .snd
-    T0 T1 : Type ℓ'
+    T0 T1 : Type ℓ
     T0 = T i0 1=1
     T1 = T i1 1=1
     e0 : T0 ≃ A0
